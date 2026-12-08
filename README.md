@@ -1,6 +1,6 @@
 # Prioritized Planning for AGVs in Multi-Floor Factories
 
-**Authors:** Soma Datta (tsnm.krishna@iiitb.ac.in) and Pudi Kireeti (pudi.kireeti@iiitb.ac.in),
+**Authors:** Soma Datta (tsvnm.krishna@iiitb.ac.in) and Pudi Kireeti (pudi.kireeti@iiitb.ac.in),
 International Institute of Information Technology Bangalore, India.
 
 20-credit project. It starts from the method of Guo et al., *"Prioritized Planning for Large-Scale Multiple-AGV
