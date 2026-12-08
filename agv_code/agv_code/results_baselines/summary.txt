@@ -1,0 +1,46 @@
+OUR METHODS vs MAPF BASELINES - 100 jobs, 20 AGVs, 30 job sets, lift car model, paper track rule
+same Algorithm-1 routes for every method (SIPP/PBS choose timing only); every plan verified by verify_lift()
+PBS: depth-first, SIPP low level, limit 2000 nodes / 60 s
+
+=== pickups in [0, 600] s  -  mean ± 95% CI   (E(4): W = 12)
+method       solved              makespan            fleet back             tardiness          longest wait     planning time (s)  PBS nodes
+A             30/30          10,180 ± 474          10,318 ± 471      419,095 ± 25,531           9,245 ± 466         0.172 ± 0.032          -
+P-SIPP        30/30           7,833 ± 340           7,949 ± 336      306,197 ± 16,203           6,894 ± 330         0.048 ± 0.006          -
+PBS           30/30           7,179 ± 289           7,318 ± 294      258,524 ± 11,850           6,222 ± 281         1.855 ± 0.139        127
+P-SIPP+L      30/30           5,402 ± 168           5,531 ± 160       191,191 ± 8,900           4,489 ± 150         0.037 ± 0.003          -
+PBS+L         30/30           5,152 ± 186           5,293 ± 186       175,506 ± 9,265           4,197 ± 180         2.116 ± 0.112        164
+B(inf)        30/30           5,418 ± 163           5,552 ± 154       191,512 ± 8,296           4,507 ± 148         0.042 ± 0.003          -
+D(inf)        30/30           4,383 ± 154           4,625 ± 149       145,973 ± 7,155           3,506 ± 146         0.049 ± 0.005          -
+E(4)          30/30           4,583 ± 170           4,744 ± 172       168,762 ± 9,662           3,641 ± 160         0.050 ± 0.009          -
+
+paired tests (Wilcoxon; wins = job sets where the first is lower; only job sets both solved):
+        PBS vs P-SIPP   : makespan -654 (27/30, p=5.7e-07);  tardiness -47,673 (29/30, p=3.7e-09);  wait_max -672 (27/30, p=3.9e-07)
+      PBS+L vs P-SIPP+L : makespan -250 (25/30, p=2.6e-04);  tardiness -15,684 (28/30, p=3.9e-07);  wait_max -292 (26/30, p=8.0e-06)
+   P-SIPP+L vs P-SIPP   : makespan -2,432 (30/30, p=1.9e-09);  tardiness -115,006 (30/30, p=1.9e-09);  wait_max -2,405 (30/30, p=1.9e-09)
+     D(inf) vs PBS+L    : makespan -769 (30/30, p=1.9e-09);  tardiness -29,534 (30/30, p=1.9e-09);  wait_max -691 (30/30, p=1.9e-09)
+       E(4) vs PBS+L    : makespan -569 (27/30, p=4.7e-08);  tardiness -6,744 (19/30, p=3.5e-02);  wait_max -556 (27/30, p=3.5e-08)
+     D(inf) vs P-SIPP+L : makespan -1,018 (30/30, p=1.9e-09);  tardiness -45,218 (30/30, p=1.9e-09);  wait_max -983 (30/30, p=1.9e-09)
+     B(inf) vs P-SIPP+L : makespan +17 (7/30, p=1.0e+00);  tardiness +322 (12/30, p=7.6e-01);  wait_max +18 (6/30, p=7.5e-01)
+       E(4) vs PBS      : makespan -2,596 (30/30, p=1.9e-09);  tardiness -89,762 (30/30, p=1.9e-09);  wait_max -2,580 (30/30, p=1.9e-09)
+
+=== pickups in [0, 2400] s  -  mean ± 95% CI   (E(4): W = 10)
+method       solved              makespan            fleet back             tardiness          longest wait     planning time (s)  PBS nodes
+A             30/30          12,185 ± 503          12,327 ± 517      397,930 ± 21,945          10,971 ± 510         0.174 ± 0.012          -
+P-SIPP        30/30           8,793 ± 328           8,903 ± 334      237,229 ± 14,730           7,981 ± 395         0.048 ± 0.003          -
+PBS           30/30           8,513 ± 325           8,640 ± 325      232,192 ± 13,027           6,328 ± 358         0.982 ± 0.104         51
+P-SIPP+L      30/30           5,589 ± 216           5,721 ± 207       105,826 ± 7,342           4,597 ± 257         0.043 ± 0.003          -
+PBS+L         30/30           6,021 ± 214           6,139 ± 212       115,572 ± 8,328           4,059 ± 208         1.059 ± 0.138         60
+B(inf)        30/30           5,597 ± 200           5,724 ± 197       106,651 ± 7,162           4,560 ± 236         0.052 ± 0.003          -
+D(inf)        30/30           4,806 ± 142           4,963 ± 138        94,252 ± 6,592           2,501 ± 135         0.052 ± 0.003          -
+E(4)          30/30           4,779 ± 131           4,940 ± 130        90,550 ± 6,712           3,201 ± 279         0.052 ± 0.002          -
+
+paired tests (Wilcoxon; wins = job sets where the first is lower; only job sets both solved):
+        PBS vs P-SIPP   : makespan -280 (20/30, p=4.5e-02);  tardiness -5,036 (17/30, p=3.9e-01);  wait_max -1,652 (28/30, p=1.3e-08)
+      PBS+L vs P-SIPP+L : makespan +432 (7/30, p=2.8e-04);  tardiness +9,746 (10/30, p=7.1e-03);  wait_max -538 (24/30, p=3.8e-06)
+   P-SIPP+L vs P-SIPP   : makespan -3,203 (30/30, p=1.9e-09);  tardiness -131,403 (30/30, p=1.9e-09);  wait_max -3,383 (30/30, p=1.9e-09)
+     D(inf) vs PBS+L    : makespan -1,215 (30/30, p=1.9e-09);  tardiness -21,321 (28/30, p=1.3e-07);  wait_max -1,559 (30/30, p=1.9e-09)
+       E(4) vs PBS+L    : makespan -1,242 (30/30, p=1.9e-09);  tardiness -25,022 (28/30, p=6.1e-08);  wait_max -858 (29/30, p=5.6e-09)
+     D(inf) vs P-SIPP+L : makespan -783 (29/30, p=9.3e-09);  tardiness -11,575 (21/30, p=2.2e-03);  wait_max -2,096 (30/30, p=1.9e-09)
+     B(inf) vs P-SIPP+L : makespan +8 (4/30, p=7.2e-01);  tardiness +824 (6/30, p=2.9e-02);  wait_max -37 (7/30, p=3.1e-01)
+       E(4) vs PBS      : makespan -3,733 (30/30, p=1.9e-09);  tardiness -141,642 (30/30, p=1.9e-09);  wait_max -3,127 (30/30, p=1.9e-09)
+

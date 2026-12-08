@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="300" viewBox="0 0 720 300" font-family="Helvetica">
+  <!-- ================= (a) where an AGV waits ================= -->
+  <text x="10" y="18" font-size="13" font-weight="bold" fill="#222">(a) Where an AGV waits</text>
+  <!-- floors -->
+  <rect x="10" y="32" width="300" height="62" fill="#f3f1ea" stroke="#b9b5aa"/>
+  <rect x="10" y="104" width="300" height="62" fill="#f3f1ea" stroke="#b9b5aa"/>
+  <rect x="10" y="176" width="300" height="62" fill="#f3f1ea" stroke="#b9b5aa"/>
+  <text x="16" y="47" font-size="11" fill="#555">Floor 3</text>
+  <text x="16" y="119" font-size="11" fill="#555">Floor 2</text>
+  <text x="16" y="191" font-size="11" fill="#555">Floor 1</text>
+  <!-- lift shaft -->
+  <rect x="250" y="32" width="34" height="206" fill="#d9d6cc" stroke="#8e8a7f"/>
+  <text x="267" y="252" font-size="11" fill="#555" text-anchor="middle">lift</text>
+  <!-- lift car (busy) on floor 1 -->
+  <rect x="254" y="190" width="26" height="34" fill="#c9502a" stroke="#8a3418"/>
+  <text x="267" y="211" font-size="9" fill="#fff" text-anchor="middle">busy</text>
+  <!-- lobbies -->
+  <rect x="212" y="56" width="34" height="30" fill="#ffffff" stroke="#8a5bd6" stroke-dasharray="3,2"/>
+  <rect x="212" y="128" width="34" height="30" fill="#ffffff" stroke="#8a5bd6" stroke-dasharray="3,2"/>
+  <rect x="212" y="200" width="34" height="30" fill="#ffffff" stroke="#8a5bd6" stroke-dasharray="3,2"/>
+  <text x="229" y="98" font-size="9" fill="#8a5bd6" text-anchor="middle">lobby</text>
+  <!-- parking station -->
+  <rect x="24" y="200" width="40" height="30" fill="#ffffff" stroke="#222"/>
+  <text x="44" y="220" font-size="14" fill="#222" text-anchor="middle">π</text>
+  <!-- job station on floor 3 -->
+  <circle cx="150" cy="70" r="7" fill="#ffffff" stroke="#222"/>
+  <text x="150" y="52" font-size="10" fill="#222" text-anchor="middle">job</text>
+  <!-- route: pi -> lift (floor 1) ... floor 3 -> job -->
+  <line x1="64" y1="215" x2="212" y2="215" stroke="#222" stroke-width="1.2" stroke-dasharray="5,3"/>
+  <line x1="212" y1="71" x2="157" y2="71" stroke="#222" stroke-width="1.2" stroke-dasharray="5,3"/>
+  <polygon points="157,71 165,67 165,75" fill="#222"/>
+  <!-- AGV of method A waits at pi -->
+  <rect x="31" y="244" width="26" height="14" rx="3" fill="#2a78d6"/>
+  <line x1="44" y1="244" x2="44" y2="232" stroke="#2a78d6" stroke-width="1.2"/>
+  <text x="44" y="272" font-size="10" fill="#2a78d6" text-anchor="middle">A: waits at π,</text>
+  <text x="44" y="285" font-size="10" fill="#2a78d6" text-anchor="middle">whole route later</text>
+  <!-- our AGV waits in lobby -->
+  <rect x="216" y="208" width="26" height="14" rx="3" fill="#8a5bd6"/>
+  <text x="200" y="272" font-size="10" fill="#8a5bd6" text-anchor="middle">ours: waits in the lobby,</text>
+  <text x="200" y="285" font-size="10" fill="#8a5bd6" text-anchor="middle">only until the lift is free</text>
+  <line x1="229" y1="231" x2="215" y2="262" stroke="#8a5bd6" stroke-width="1"/>
+
+  <!-- ================= (b) servers ================= -->
+  <text x="345" y="18" font-size="13" font-weight="bold" fill="#222">(b) Central server and floor servers</text>
+  <rect x="420" y="32" width="250" height="72" rx="6" fill="#ece6f9" stroke="#8a5bd6"/>
+  <text x="545" y="52" font-size="12" font-weight="bold" fill="#222" text-anchor="middle">Central server</text>
+  <text x="545" y="69" font-size="10" fill="#333" text-anchor="middle">assigns jobs (Algorithm 1), books lift trips,</text>
+  <text x="545" y="83" font-size="10" fill="#333" text-anchor="middle">keeps the queue of legs in time order:</text>
+  <text x="545" y="97" font-size="10" fill="#333" text-anchor="middle">next = leg whose AGV reaches its floor first</text>
+  <!-- floor servers -->
+  <rect x="352" y="176" width="112" height="62" rx="6" fill="#f3f1ea" stroke="#8e8a7f"/>
+  <rect x="477" y="176" width="112" height="62" rx="6" fill="#f3f1ea" stroke="#8e8a7f"/>
+  <rect x="602" y="176" width="112" height="62" rx="6" fill="#f3f1ea" stroke="#8e8a7f"/>
+  <text x="408" y="194" font-size="11" font-weight="bold" fill="#222" text-anchor="middle">Floor server 1</text>
+  <text x="408" y="210" font-size="10" fill="#333" text-anchor="middle">time windows of</text>
+  <text x="408" y="223" font-size="10" fill="#333" text-anchor="middle">floor 1; runs GA3</text>
+  <text x="533" y="194" font-size="11" font-weight="bold" fill="#222" text-anchor="middle">Floor server 2</text>
+  <text x="533" y="210" font-size="10" fill="#333" text-anchor="middle">time windows of</text>
+  <text x="533" y="223" font-size="10" fill="#333" text-anchor="middle">floor 2; runs GA3</text>
+  <text x="658" y="194" font-size="11" font-weight="bold" fill="#222" text-anchor="middle">Floor server 3</text>
+  <text x="658" y="210" font-size="10" fill="#333" text-anchor="middle">time windows of</text>
+  <text x="658" y="223" font-size="10" fill="#333" text-anchor="middle">floor 3; runs GA3</text>
+  <!-- arrows: leg down (left), plan up (right) for each floor server -->
+  <line x1="440" y1="104" x2="400" y2="170" stroke="#222" stroke-width="1.2"/>
+  <polygon points="400,176 397,166 405,169" fill="#222"/>
+  <line x1="420" y1="176" x2="458" y2="110" stroke="#2a78d6" stroke-width="1.2"/>
+  <polygon points="461,104 462,114 455,110" fill="#2a78d6"/>
+  <line x1="535" y1="104" x2="535" y2="170" stroke="#222" stroke-width="1.2"/>
+  <polygon points="535,176 531,167 539,167" fill="#222"/>
+  <line x1="555" y1="176" x2="555" y2="110" stroke="#2a78d6" stroke-width="1.2"/>
+  <polygon points="555,104 551,113 559,113" fill="#2a78d6"/>
+  <line x1="630" y1="104" x2="660" y2="170" stroke="#222" stroke-width="1.2"/>
+  <polygon points="662,176 656,168 664,166" fill="#222"/>
+  <line x1="672" y1="176" x2="660" y2="110" stroke="#2a78d6" stroke-width="1.2"/>
+  <polygon points="658,104 656,114 664,112" fill="#2a78d6"/>
+  <!-- legend -->
+  <line x1="360" y1="262" x2="385" y2="262" stroke="#222" stroke-width="1.2"/>
+  <text x="390" y="266" font-size="10" fill="#222">leg to plan (with its lift trip)</text>
+  <line x1="545" y1="262" x2="570" y2="262" stroke="#2a78d6" stroke-width="1.2"/>
+  <text x="575" y="266" font-size="10" fill="#222">planned time windows</text>
+  <text x="360" y="285" font-size="10" fill="#555">If GA3 must move an earlier leg on another floor, the</text>
+  <text x="360" y="298" font-size="10" fill="#555">central server forwards the shift to that floor server.</text>
+</svg>

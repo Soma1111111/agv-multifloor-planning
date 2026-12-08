@@ -1,0 +1,272 @@
+% formal_model.tex - long version of the formal part: problem, GA3, proofs, running time.
+% The paper (paper.tex, Sections III and V) contains a short version. Style: simple English, see WRITING_GUIDE.md.
+% Notation follows Guo et al. (ICARCV 2024) and the code (agv_core.py, agv_lift_planner.py).
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\newcommand{\R}{\mathbb{R}}
+
+\title{Formal model, proofs and running time of the planner with lift lobbies and time order}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+% =====================================================================================================
+\section{Problem}
+
+\paragraph{Layout.}
+The factory is an undirected graph $G=(N,E)$. Each node $n$ is on floor $\phi(n)$. The edges are floor tracks
+$E_T$ and lifts $E_L$. A lift $\ell=\{u,v\}\in E_L$ joins two landings on floors next to each other. An AGV needs
+the time $\delta_e = \text{length}_e/\text{speed}$ to travel edge $e$. A lift trip takes
+$\delta_\ell = \tau_L = \text{ride} + 2\,\text{door}$. There is one parking station $\pi\in N$. Each landing has a
+lobby next to it, and $\Lambda\subset N$ is the set of lobbies. AGVs may wait only at the \emph{waiting points}
+$B$. In the method of Guo et al.\ (method A), $B=\{\pi\}$; in our methods B to E, $B=\{\pi\}\cup\Lambda$. A lobby
+has $k\in\{1,2,\dots\}\cup\{\infty\}$ places for waiting AGVs. The parking station has no limit (assumption 3 of
+Guo et al.).
+
+\paragraph{Jobs and AGVs.}
+A job $j\in J$ is $(p_j,t_j,p'_j,t'_j)$. The AGV picks it up at station $p_j$ at the desired time $t_j$ and
+delivers it at station $p'_j$ by the due time $t'_j$. Loading takes $\eta$ and unloading takes $\eta'$. The fleet
+is $V=\{V_1,\dots,V_I\}$, and the index is the priority: $V_1$ has the highest priority. Every AGV starts at $\pi$
+at time $0$ and ends at $\pi$.
+
+\paragraph{Plans.}
+The plan of $V_i$ has two parts. The route $R_i=(n_1,\dots,n_{M_i})$ is a walk in $G$ with $n_1=n_{M_i}=\pi$. It
+visits $p_j$ and later $p'_j$ for each job $j$ of $V_i$. The node windows
+$P_i=([lt_1,rt_1],\dots,[lt_{M_i},rt_{M_i}])$ say when $V_i$ is at each node: it is at $n_m$ during
+$[lt_m,rt_m]$. Let $d_m$ be the service time at $n_m$: $\eta$ at a pickup, $\eta'$ at a delivery, and $0$
+otherwise. A plan must satisfy three rules:
+\begin{align*}
+&\text{(P1)}\quad lt_1 = 0, \\
+&\text{(P2)}\quad lt_{m+1} = rt_m + \delta_{n_m n_{m+1}} \quad\text{(the AGV never stops on an edge)}, \\
+&\text{(P3)}\quad rt_m - lt_m \ge d_m, \text{ with equality if } n_m \notin B \quad\text{(the AGV waits only at waiting points)}.
+\end{align*}
+The \emph{edge window} of the move from $n_m$ to $n_{m+1}$ is $[rt_m, lt_{m+1}]$. A node window at a lobby is
+\emph{waiting} if $rt_m>lt_m$, and \emph{passing} otherwise.
+
+\paragraph{Safety rules.}
+The rules below apply to the windows of every two different AGVs. Here $\delta$ is the safety gap, and $E$ is the
+time that an empty lift car needs to return.
+\begin{itemize}
+\item[(S1)] On a node $n\notin B$, two windows $[a,b]$ and $[a',b']$ satisfy $a'\ge b+\delta$ or $a\ge b'+\delta$.
+\item[(S2)] In a lobby $n\in\Lambda$, at most $k$ AGVs are present at any time. An AGV with a waiting window
+  $[a,b]$ is present from $a-\delta/2$ to $b+\delta/2$. AGVs that only pass the lobby use the door lane and are not
+  counted. For $k=1$, (S2) is the same as (S1) for waiting windows.
+\item[(S3)] On a track $e\in E_T$, two edge windows in opposite directions satisfy the gap $\delta$ as in (S1).
+  This is the rule of Guo et al. The strict rule applies the gap to both directions.
+\item[(S4)] On a lift $\ell\in E_L$, take two trips $[a,b]$ and $[a',b']$ with $a\le a'$. If they go in opposite
+  directions, then $a'\ge b+\delta$. If they go in the same direction, then $a'\ge b+\delta+E$, because the car
+  first returns empty. In our model $\tau_L+\delta\ge E$ ($50+10\ge 40$). So these rules for pairs of trips are
+  equal to the rules for the sequence of trips of one car.
+\end{itemize}
+
+\begin{definition}[Feasible schedule]
+A set of plans $\{(R_i,P_i)\}_{i=1}^I$ is \emph{feasible} if three conditions hold. Every plan satisfies
+(P1)--(P3). Every two AGVs satisfy (S1)--(S4). Exactly one AGV serves each job, with $p_j$ before $p'_j$.
+\end{definition}
+
+\paragraph{Measures.}
+Let $C_j$ be the time when the unloading of job $j$ ends. We report the makespan $\max_j C_j$ and the total
+tardiness $\sum_j (C_j-t'_j)^+$. For fairness, we report the 95th percentile and the maximum of $(C_j-t'_j)^+$, and
+the Gini coefficient of the waiting time per AGV.
+
+\paragraph{Two steps.}
+The full problem decides the assignment, the routes and the timing. It contains the pickup-and-delivery problem
+with time windows for one vehicle ($I=1$, no conflicts), which is NP-hard [Savelsbergh 1985]. Like Guo et al., we
+solve it in two steps:
+\begin{enumerate}
+\item \textbf{Assignment and routes} (Algorithm 1 of Guo et al., unchanged). The jobs are taken in the order of
+  $t_j$. Each job goes to the AGV with the smallest score $F=ct+\lambda(et+dt)$. This fixes every $R_i$ and $d_m$.
+\item \textbf{Timing.} For the fixed routes, we find windows that satisfy (P1)--(P3) and (S1)--(S4).
+\end{enumerate}
+
+\begin{proposition}[The timing problem always has a solution]\label{prop:exist}
+For any fixed routes, the following schedule is feasible. The AGVs $V_1,\dots,V_I$ run one after another. Each
+AGV leaves $\pi$ at least $\delta+E$ after the previous AGV has returned, and it never waits.
+\end{proposition}
+\begin{proof}
+In this schedule, the windows of two AGVs are at least $\delta+E$ apart on every node and edge. So (S1)--(S4) hold.
+The rules do not apply at $\pi$. (P1)--(P3) hold because each AGV waits only at $\pi$.
+\end{proof}
+
+% =====================================================================================================
+\section{Planner}
+
+\paragraph{Legs and planning order.}
+We cut $R_i$ at its lift trips into \emph{legs}. Leg $k$ of $V_i$ is the index range $[s_k,e_k]$ on one floor.
+The lift trip into $n_{s_k}$ is planned together with leg $k$. A queue gives the next leg to plan. In
+\emph{priority order}, the queue gives all legs of $V_1$, then all legs of $V_2$, and so on. This is Algorithm 2
+of Guo et al.\ (methods A and B). In \emph{time order}, the queue gives the leg whose AGV reaches its floor first;
+ties go to the AGV with higher priority (method D). The system with a central server and floor servers (method C)
+uses this order. With a WIP limit $W$ (method E), at most $W$ AGVs may be away from $\pi$. The next AGV, in the
+order of priority, may leave when an AGV returns; the planner extends its window at $\pi$.
+
+\paragraph{Store and forbidden sets.}
+The store $S$ keeps the windows that are already fixed. For AGV $V_i$ and node $n$, the \emph{forbidden set}
+$F_n\subset\R$ is a finite union of open intervals:
+\begin{itemize}
+\item if $n\notin B$: the union of $(a-\delta,\, b+\delta)$ over the windows $[a,b]\in S$ of other AGVs on $n$;
+\item if $n\in\Lambda$ and the window is waiting: the times when at least $k$ other AGVs are present, extended by
+  $\delta/2$ on both sides; if the window is passing: the empty set;
+\item if $n=\pi$: the empty set.
+\end{itemize}
+For a track, $F_e$ is the union of $(a-\delta,b+\delta)$ over the edge windows in the opposite direction (in both
+directions under the strict rule). For a lift, $F_e$ is the same, but with $(a-\delta-E,\,b+\delta+E)$ for trips in
+the same direction.
+
+\begin{lemma}[The forbidden sets are exact]\label{lem:exact}
+A node window or an edge window $[x,y]$ of $V_i$ satisfies (S1)--(S4) against all windows in $S$ if and only if
+$[x,y]\cap F=\emptyset$, where $F$ is the forbidden set of its node or edge.
+\end{lemma}
+\begin{proof}
+For (S1), (S3) and (S4): $[x,y]$ breaks the gap $\delta'$ to $[a,b]$ if and only if $x<b+\delta'$ and
+$y>a-\delta'$, where $\delta'$ is $\delta$ or $\delta+E$. This holds if and only if $[x,y]$ meets
+$(a-\delta',b+\delta')$. For (S2): the new presence interval $[x-\delta/2,y+\delta/2]$ makes more than $k$ AGVs if
+and only if it meets a time when $k$ other AGVs are present. This holds if and only if $[x,y]$ meets that set
+extended by $\delta/2$.
+\end{proof}
+
+\paragraph{The shift function.}
+Take a window $[x,y]$ and a forbidden set $F$. Then $f(x,y,F)=(\sigma,\tau)$, where $\sigma\ge 0$ is the smallest
+shift such that $[x+\sigma,y+\sigma]\cap F=\emptyset$, and $\tau\ge\sigma$ is the largest shift such that every shift
+in $[\sigma,\tau]$ is free of conflicts. If no forbidden interval follows, $\tau=\infty$. This is the function
+$f(lt,rt,W)$ of Guo et al., which returns $st$ and $mt$.
+
+\paragraph{Extended Algorithm 3 (GA3).}
+The input is the windows $1,\dots,p$ of $V_i$ built so far. Window $p$, or the edge into it, meets its forbidden
+set.
+\begin{enumerate}
+\item Set $s\leftarrow 0$.
+\item \textbf{Pass.} Set $\mu\leftarrow\infty$ and $m\leftarrow p$. Repeat:
+  \begin{enumerate}
+  \item If $m<p$, $n_m\in B$, and the extended waiting window $[lt_m,\,rt_m+s]$ does not meet $F_{n_m}$: stop the
+        pass and set $q\leftarrow m$. The AGV will wait here.
+  \item Compute $(\sigma,\tau)\leftarrow f(lt_m+s,\,rt_m+s,\,F_{n_m})$. Set $\mu\leftarrow\min(\mu,s+\tau)$ and
+        $s\leftarrow s+\sigma$. If $s>\mu$, start a new pass (step 2) with the current $s$.
+  \item Do the same for the edge window $[rt_{m-1}+s,\,lt_m+s]$ and $F_{(n_{m-1},n_m)}$.
+  \item Set $m\leftarrow m-1$.
+  \end{enumerate}
+\item Move windows $q+1,\dots,p$ by $s$, and extend $rt_q$ by $s$.
+\end{enumerate}
+If $B=\{\pi\}$, $k$ does not matter, and $E=0$, then GA3 is exactly Algorithm 3 of Guo et al. Our code reproduces
+the numerical example of their paper. With lobbies without a limit and $E=0$, it also gives the same plans as our
+implementation of their Algorithms 2 and 3 on 10 of 10 job sets (methods A and B). The new part is step 2(a): GA3
+stops at the \emph{nearest} waiting point that has a free place for the whole wait. A full lobby is treated like a
+normal node.
+
+% =====================================================================================================
+\section{Proofs}
+
+\begin{lemma}[A complete pass removes the conflict]\label{lem:pass}
+Assume that a pass stops at $q$ (step 2(a)) and does not start a new pass. Then, after step 3, the node windows
+$q,\dots,p$ and the edge windows between them do not meet their forbidden sets.
+\end{lemma}
+\begin{proof}
+Let $s_m$ be the value of $s$ when the last pass checked window $m$, and let $s^\ast$ be the final value. The
+value of $s$ only grows, so $s^\ast\ge s_m+\sigma_m$. No new pass started, so $s^\ast\le\mu\le s_m+\tau_m$. By
+the definition of $f$, every shift in $[s_m+\sigma_m,\,s_m+\tau_m]$ is free of conflicts for window $m$. The same
+argument holds for the edge windows. GA3 accepted window $q$ in step 2(a) with the final value $s^\ast$, because $s$
+does not change after the stop. Windows $1,\dots,q-1$ do not change.
+\end{proof}
+
+\begin{lemma}[The number of passes is finite]\label{lem:passes}
+GA3 stops after at most $2p\,\Omega+1$ passes. Here $\Omega$ is the number of forbidden intervals on the nodes and
+edges of $n_1,\dots,n_p$.
+\end{lemma}
+\begin{proof}
+A new pass starts only after $s$ has grown in the current pass. So the values of $s$ at the start of the passes
+grow strictly. Each increase $\sigma>0$ moves the start of one window to the right end $b$ of a forbidden interval.
+The start of a window ($lt_m$ or $rt_{m-1}$) does not change during the call. So $s=b-lt_m$ or $s=b-rt_{m-1}$, and
+$s$ can take at most $2p\,\Omega$ values. Each pass also ends: $m$ decreases, and at $m=1$ the window at $\pi$ has
+$F_\pi=\emptyset$. So step 2(a) stops the pass at $\pi$ at the latest. (Here $p\ge 2$, because a window at $\pi$
+never has a conflict.)
+\end{proof}
+
+So the planner never needs the fallback of Guo et al.\ (``wait at $\pi$ until all AGVs of higher priority are
+done''). The code keeps it only after $10^5$ passes, and this limit was never reached.
+
+\begin{theorem}[Feasibility]\label{thm:feas}
+Consider either planning order (priority or time), with or without the WIP limit, any lobby size $k\ge 1$, either
+track rule, and any priority order. The planner returns a feasible schedule.
+\end{theorem}
+\begin{proof}
+We use induction over the windows that the planner adds. The invariant is: the store $S$ satisfies (S1)--(S4), and
+the windows of the AGV in progress satisfy (P1)--(P3) and have no conflict with $S$. At the start, $S=\emptyset$.
+The planner places a new window $m$ at $lt_m=rt_{m-1}+\delta_{n_{m-1}n_m}$ with $rt_m=lt_m+d_m$. So (P2) and (P3)
+hold. If the window or the edge into it meets its forbidden set, the planner calls GA3. GA3 stops
+(Lemma~\ref{lem:passes}). Afterwards, windows $q,\dots,p$ and their edges have no conflict (Lemmas~\ref{lem:pass}
+and \ref{lem:exact}). GA3 moves both ends of each edge window by the same $s$, so (P2) holds. It extends only window
+$q\in B$, so (P3) holds. It never changes $lt_1=0$, so (P1) holds.
+
+When a leg is done, its windows replace the old windows of the AGV in $S$. (In time order, GA3 may have moved
+windows of earlier legs.) GA3 checked these windows against all windows of other AGVs in $S$. Rules (S1), (S3) and
+(S4) are symmetric for two AGVs, so $S$ stays feasible. For (S2), the forbidden set counts all other AGVs present,
+so the count stays at most $k$. The WIP limit only extends the first window, at $\pi$, which has no rules. Every AGV
+is released at some point, because every released AGV returns after a finite number of windows. The planner never
+changes a route, so every job is served (Algorithm 1).
+\end{proof}
+
+\begin{corollary}
+The planner is complete for the timing problem: it always returns a schedule. PBS, in contrast, may reach its time
+limit. In our tests, PBS found no solution within 60\,s for 80 AGVs.
+\end{corollary}
+
+\begin{remark}
+By Lemma~\ref{lem:pass}, one call of GA3 per conflicting window is enough. The code checks again for safety. In
+27{,}124 conflicts (4 layouts, $k\in\{1,2,4,\infty\}$, both orders, WIP limit), a second call was never needed.
+A separate checker, which does not use $f$ or GA3, also tested every plan of every experiment.
+\end{remark}
+
+\begin{proposition}[Servers and time order give the same schedule]\label{prop:hybrid}
+Each floor server keeps the windows of the nodes and tracks of its floor. The central server keeps the windows of
+the lifts. With the same order of legs, this system computes the same schedule as one central planner in time
+order (method D).
+\end{proposition}
+\begin{proof}
+GA3 for a leg reads only the forbidden sets of the nodes and edges that it visits. While GA3 stays on the floor of
+the leg, the floor server has exactly these sets; the lift sets come from the central server. If GA3 reaches an
+earlier leg on another floor, the central server sends the shift to that floor server, which does the same
+computation (two messages per floor). Each step gives the same result on the same data. So by induction over the
+legs, the schedules are equal. (We checked this with lobbies without a limit: the plans were the same in 300 of
+300 cases.)
+\end{proof}
+
+% =====================================================================================================
+\section{Running time}
+
+Let $I$ be the number of AGVs, $|J|$ the number of jobs, $M=\sum_i M_i$ the number of windows, $\bar M=\max_i M_i$
+the length of the longest route, and $\Omega\le M$ an upper bound on the number of forbidden intervals along one
+route.
+\begin{itemize}
+\item \textbf{Algorithm 1:} shortest paths between all pairs of nodes, once per layout, in
+  $O(|N|(|E|+|N|\log|N|))$ time. Then $O(|J|\,I)$ scores, each in $O(1)$ time with the table of distances, and
+  $O(M)$ time to build the routes.
+\item \textbf{GA3:} at most $2\bar M\Omega+1$ passes (Lemma~\ref{lem:passes}). Each pass computes at most $2\bar M$
+  shifts, each in $O(\Omega)$ time with sorted intervals ($O(\Omega^2)$ in our simple code). So one call needs
+  $O(\bar M^2\Omega^2)$ time in the worst case.
+\item \textbf{Planner:} at most one call of GA3 per window (Lemma~\ref{lem:pass}), and $O(\Omega)$ time for each
+  check of a conflict. So the planner needs $O(M\,\bar M^2\,\Omega^2)\subseteq O(M^5)$ time in the worst case. This
+  is polynomial. PBS, in contrast, branches on pairs of AGVs and may try a number of priority orders that grows
+  exponentially with $I$.
+\item \textbf{Messages in the system of servers:} 2 per leg, plus 2 for each shift on another floor.
+\end{itemize}
+In practice, the planner needs much less time than this bound. On L1 and L4 at heavy load, GA3 needs on average
+1.04--1.14 passes per call in time order (at most 7), and 5--11 passes in method A (at most 110). The planning time
+of D grows almost linearly with the size of the layout: 0.05\,s for 56 nodes and 0.10\,s for 440 nodes. With $5I$
+jobs, it grows about as $I^{1.6}$ with the fleet: 0.02\,s for 10 AGVs and 0.57\,s for 80 AGVs. PBS needs 54\,s for
+40 AGVs and finds no solution within 60\,s for 80 AGVs.
+
+\paragraph{What the proofs do not cover.}
+The planner is a heuristic. It gives no guarantee that the makespan or the tardiness is optimal or close to
+optimal. The routes of Algorithm 1 stay fixed, and the travel times are fixed.
+
+\end{document}

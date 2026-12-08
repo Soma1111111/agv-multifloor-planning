@@ -1,0 +1,100 @@
+PAPER EXPERIMENTS - 100 jobs, 20 AGVs, 30 job sets (seeds 1..30)
+every plan verified conflict-free by agv_core.verify() under its own track rule
+
+  A  Centralized, paper rule (wait only at π)
+  B  Centralized + lobbies, priority order
+  D  Centralized + lobbies, legs in time order
+  C  Hybrid: central + floor servers
+
+D (one planner) vs C (floor servers), same leg order: identical plans in 30/30 (reverse, H=600), 30/30 (reverse, H=1200), 30/30 (reverse, H=2400), 30/30 (reverse, H=4800), 30/30 (reverse, H=9600), 30/30 (both, H=600), 30/30 (both, H=1200), 30/30 (both, H=2400), 30/30 (both, H=4800), 30/30 (both, H=9600)
+
+=== MAIN RESULT, pickup horizon H = 600 s ========================================
+track rule = 'reverse'  (paper: head-on only)
+metric (mean ± 95% CI)                                 A                     B                     D                     C
+Last delivery (makespan) (s)                 7,713 ± 282           3,689 ± 124           2,708 ± 100           2,708 ± 100
+Fleet back at π (s)                          7,844 ± 287           3,797 ± 129            2,868 ± 93            2,868 ± 93
+Total tardiness (s)                     309,915 ± 16,404       117,134 ± 6,248        83,600 ± 3,462        83,600 ± 3,462
+Load imbalance (s)                           6,874 ± 275           2,817 ± 125           1,451 ± 101           1,451 ± 101
+Total waiting (s)                         63,516 ± 2,906        26,741 ± 1,271        25,987 ± 1,100        25,987 ± 1,100
+Longest wait of one AGV (s)                  6,864 ± 267           2,812 ± 111            1,840 ± 84            1,840 ± 84
+Lift lower bound on fleet back (s)                 2,593   (same routes in every config)
+
+paired tests over 30 seeds (Wilcoxon signed-rank; wins = seeds where the first config is lower)
+  B vs A [lobbies]: makespan -4,024 (30/30, p=1.9e-09);  tardiness -192,781 (30/30, p=1.9e-09);  imbalance -4,057 (30/30, p=1.9e-09);  wait_max -4,052 (30/30, p=1.9e-09)
+  D vs B [time order]: makespan -981 (30/30, p=1.9e-09);  tardiness -33,534 (30/30, p=1.9e-09);  imbalance -1,365 (30/30, p=1.9e-09);  wait_max -973 (30/30, p=1.9e-09)
+  C vs D [splitting]: makespan +0 (0/30, identical);  tardiness +0 (0/30, identical);  imbalance +0 (0/30, identical);  wait_max +0 (0/30, identical)
+  C vs B [time order + splitting]: makespan -981 (30/30, p=1.9e-09);  tardiness -33,534 (30/30, p=1.9e-09);  imbalance -1,365 (30/30, p=1.9e-09);  wait_max -973 (30/30, p=1.9e-09)
+
+=== MAIN RESULT, pickup horizon H = 600 s ========================================
+track rule = 'both'  (stricter: one AGV per track)
+metric (mean ± 95% CI)                                 A                     B                     D                     C
+Last delivery (makespan) (s)                 7,783 ± 293           3,732 ± 131            2,785 ± 94            2,785 ± 94
+Fleet back at π (s)                          7,920 ± 300           3,851 ± 138            2,933 ± 95            2,933 ± 95
+Total tardiness (s)                     315,011 ± 16,274       123,243 ± 6,008        89,437 ± 3,593        89,437 ± 3,593
+Load imbalance (s)                           6,949 ± 289           2,870 ± 133           1,484 ± 117           1,484 ± 117
+Total waiting (s)                         64,436 ± 2,944        27,824 ± 1,191        27,090 ± 1,048        27,090 ± 1,048
+Longest wait of one AGV (s)                  6,932 ± 283           2,872 ± 120            1,899 ± 79            1,899 ± 79
+Lift lower bound on fleet back (s)                 2,593   (same routes in every config)
+
+paired tests over 30 seeds (Wilcoxon signed-rank; wins = seeds where the first config is lower)
+  B vs A [lobbies]: makespan -4,051 (30/30, p=1.9e-09);  tardiness -191,769 (30/30, p=1.9e-09);  imbalance -4,079 (30/30, p=1.9e-09);  wait_max -4,060 (30/30, p=1.9e-09)
+  D vs B [time order]: makespan -948 (30/30, p=1.9e-09);  tardiness -33,805 (30/30, p=1.9e-09);  imbalance -1,386 (30/30, p=1.9e-09);  wait_max -973 (30/30, p=1.9e-09)
+  C vs D [splitting]: makespan +0 (0/30, identical);  tardiness +0 (0/30, identical);  imbalance +0 (0/30, identical);  wait_max +0 (0/30, identical)
+  C vs B [time order + splitting]: makespan -948 (30/30, p=1.9e-09);  tardiness -33,805 (30/30, p=1.9e-09);  imbalance -1,386 (30/30, p=1.9e-09);  wait_max -973 (30/30, p=1.9e-09)
+
+=== LOAD SWEEP, track rule 'reverse': mean (95% CI half-width); fleet back / lift lower bound
+  H (s) metric                         A                   B                   D                   C   lift LB
+    600 fleet_back           7,844 (287)         3,797 (129)          2,868 (93)          2,868 (93)     2,593
+    600 tardiness       309,915 (16,404)     117,134 (6,248)      83,600 (3,462)      83,600 (3,462)
+    600 imbalance            6,874 (275)         2,817 (125)         1,451 (101)         1,451 (101)
+    600 wait_max             6,864 (267)         2,812 (111)          1,840 (84)          1,840 (84)
+                    D<B tardiness in 30/30 (p=1.9e-09);  C<B tardiness in 30/30 (p=1.9e-09)
+   1200 fleet_back           8,502 (309)         3,891 (110)         3,189 (106)         3,189 (106)     2,815
+   1200 tardiness       278,046 (14,012)      81,188 (4,823)      64,123 (4,062)      64,123 (4,062)
+   1200 imbalance            7,943 (373)         3,038 (215)         2,381 (231)         2,381 (231)
+   1200 wait_max             7,688 (337)         3,165 (101)          2,023 (97)          2,023 (97)
+                    D<B tardiness in 30/30 (p=1.9e-09);  C<B tardiness in 30/30 (p=1.9e-09)
+   2400 fleet_back          10,428 (384)         4,255 (137)          3,939 (89)          3,939 (89)     2,635
+   2400 tardiness       325,338 (15,598)      48,757 (3,236)      43,950 (3,128)      43,950 (3,128)
+   2400 imbalance           10,428 (384)         4,255 (137)          3,939 (89)          3,939 (89)
+   2400 wait_max             8,993 (417)         2,841 (173)          1,494 (88)          1,494 (88)
+                    D<B tardiness in 24/30 (p=8.0e-04);  C<B tardiness in 24/30 (p=8.0e-04)
+   4800 fleet_back          13,271 (610)         6,072 (134)          5,905 (75)          5,905 (75)     2,557
+   4800 tardiness       349,877 (34,229)      22,258 (3,444)      24,698 (2,827)      24,698 (2,827)
+   4800 imbalance           13,271 (610)         6,072 (134)          5,905 (75)          5,905 (75)
+   4800 wait_max            10,424 (651)         2,004 (139)          1,110 (78)          1,110 (78)
+                    D<B tardiness in 12/30 (p=1.6e-01);  C<B tardiness in 12/30 (p=1.6e-01)
+   9600 fleet_back          16,395 (804)         9,826 (207)         10,116 (98)         10,116 (98)     2,608
+   9600 tardiness       286,001 (41,874)       4,900 (2,517)       9,493 (1,968)       9,493 (1,968)
+   9600 imbalance           16,395 (804)         9,826 (207)         10,116 (98)         10,116 (98)
+   9600 wait_max          10,618 (1,394)         1,252 (122)            752 (61)            752 (61)
+                    D<B tardiness in 7/30 (p=8.0e-04);  C<B tardiness in 7/30 (p=8.0e-04)
+
+=== LOAD SWEEP, track rule 'both': mean (95% CI half-width); fleet back / lift lower bound
+  H (s) metric                         A                   B                   D                   C   lift LB
+    600 fleet_back           7,920 (300)         3,851 (138)          2,933 (95)          2,933 (95)     2,593
+    600 tardiness       315,011 (16,274)     123,243 (6,008)      89,437 (3,593)      89,437 (3,593)
+    600 imbalance            6,949 (289)         2,870 (133)         1,484 (117)         1,484 (117)
+    600 wait_max             6,932 (283)         2,872 (120)          1,899 (79)          1,899 (79)
+                    D<B tardiness in 30/30 (p=1.9e-09);  C<B tardiness in 30/30 (p=1.9e-09)
+   1200 fleet_back           8,696 (312)         3,967 (112)          3,234 (92)          3,234 (92)     2,815
+   1200 tardiness       288,257 (14,722)      86,602 (4,791)      69,595 (3,767)      69,595 (3,767)
+   1200 imbalance            8,101 (363)         3,107 (227)         2,290 (265)         2,290 (265)
+   1200 wait_max             7,879 (345)         3,194 (126)          2,053 (89)          2,053 (89)
+                    D<B tardiness in 30/30 (p=1.9e-09);  C<B tardiness in 30/30 (p=1.9e-09)
+   2400 fleet_back          10,578 (386)         4,332 (139)          3,997 (89)          3,997 (89)     2,635
+   2400 tardiness       330,396 (14,669)      53,278 (3,300)      47,671 (3,275)      47,671 (3,275)
+   2400 imbalance           10,578 (386)         4,332 (139)          3,997 (89)          3,997 (89)
+   2400 wait_max             9,124 (396)         2,903 (183)          1,540 (90)          1,540 (90)
+                    D<B tardiness in 23/30 (p=1.1e-03);  C<B tardiness in 23/30 (p=1.1e-03)
+   4800 fleet_back          13,522 (625)         6,165 (177)          5,999 (69)          5,999 (69)     2,557
+   4800 tardiness       363,963 (33,555)      24,899 (3,376)      28,250 (2,587)      28,250 (2,587)
+   4800 imbalance           13,522 (625)         6,165 (177)          5,999 (69)          5,999 (69)
+   4800 wait_max            10,652 (698)         2,171 (144)          1,166 (62)          1,166 (62)
+                    D<B tardiness in 9/30 (p=4.0e-02);  C<B tardiness in 9/30 (p=4.0e-02)
+   9600 fleet_back          16,554 (774)         9,882 (201)         10,102 (97)         10,102 (97)     2,608
+   9600 tardiness       295,593 (42,568)       5,503 (2,536)       9,065 (1,791)       9,065 (1,791)
+   9600 imbalance           16,554 (774)         9,882 (201)         10,102 (97)         10,102 (97)
+   9600 wait_max          10,715 (1,421)         1,341 (115)            747 (68)            747 (68)
+                    D<B tardiness in 7/30 (p=3.7e-03);  C<B tardiness in 7/30 (p=3.7e-03)
+

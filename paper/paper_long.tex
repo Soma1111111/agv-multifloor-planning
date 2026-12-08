@@ -1,0 +1,559 @@
+% paper.tex - DRAFT. IEEE conference format. Compile with pdflatex (IEEEtran.cls is in every TeX distribution).
+% Numbers come from agv_code/agv_code/results_*/summary.txt; figures from paper/figs (copied from results_*).
+% Style: simple English for non-native readers, see WRITING_GUIDE.md (short sentences, active voice, one term per idea,
+% numbers instead of vague words, no boosters, "prove" only for mathematical proofs).
+% Items marked TODO need the author's input (citations to check, author names, page limit).
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+
+\begin{document}
+
+\title{Waiting in Lift Lobbies and Planning in Time Order: Prioritized Planning for AGVs in Multi-Floor
+Factories}
+
+\author{\IEEEauthorblockN{TODO: author names}
+\IEEEauthorblockA{TODO: affiliation, e-mail}}
+
+\maketitle
+
+\begin{abstract}
+Prioritized planning can schedule a large fleet of automated guided vehicles (AGVs) in less than a second. In the
+method of Guo et al.\ (ICARCV 2024), an AGV may wait only at the parking station. In a factory with several
+floors, this rule makes the lifts a bottleneck. We extend the method in three ways. First, AGVs may also wait in
+small waiting areas (lobbies) next to each lift. Second, we plan the parts of the routes in the order of time,
+not in the order of AGV priority. A system with one central server and one server per floor can do this, and it
+gives the same plans as one central planner. Third, a limit on the number of AGVs that are away from the parking
+station helps when the lobbies are small. We prove that the planner always finds a schedule without conflicts and
+that its running time is polynomial. We test it on four layouts with 35 to 344 nodes, up to 300 jobs and up to 40
+AGVs, with a model of the lift car. Compared with priority-based search (PBS) with lobbies, our planner reduces the
+time of the last delivery by 13--24\% in all 160 test cases. It needs less than 1\,s, while PBS needs 1--50\,s. It
+also shares the waiting time more equally among the AGVs. Its results change by at most 1\% when the priority
+order of the AGVs changes.
+\end{abstract}
+
+\begin{IEEEkeywords}
+AGV scheduling, prioritized planning, multi-floor factory, lifts, conflict-free routing, multi-agent path finding
+\end{IEEEkeywords}
+
+% =================================================================================================
+\section{Introduction}
+
+Automated guided vehicles (AGVs) carry material between workstations in factories. Many large factories have
+several floors, and lifts connect the floors. A fleet of 20 to 80 AGVs must complete hundreds of transport jobs.
+The AGVs must not collide, and each job should be delivered close to its due time. The planner must choose which
+AGV does each job, which route it takes, and when it is at each place. This problem is NP-hard even for one AGV
+\cite{SAV}. Exact methods \cite{b3,b4,b5} work only for small cases, so factories use heuristics.
+
+Guo et al.\ \cite{GUO} split the problem into two steps. The first step assigns the jobs: it takes the jobs in the
+order of their pickup times and gives each job to the AGV with the best score. The second step plans the AGVs one
+after another in a fixed order of priority. When an AGV meets a conflict with an AGV of higher priority, the
+planner moves its time windows later. The AGV then waits at the parking station before it starts. With this method,
+the authors plan 500 jobs on a real layout in about 21\,s.
+
+Two rules of this method limit it in a factory with several floors. Consider an AGV that finds a busy lift on the
+third floor. Under the first rule, it can wait only at the parking station $\pi$. So it must leave $\pi$ later by the
+whole delay, and all later parts of its route are delayed too. Under the second rule, the AGVs are planned strictly
+by priority. So the AGVs with the lowest priority receive all the delays. The method of \cite{GUO} does not say how
+to choose the priorities.
+
+\paragraph*{Contributions}
+\begin{enumerate}
+\item A model of a factory with several floors. It has \emph{lift lobbies}, which are waiting areas with $k$ places
+  next to each lift door. It also has a \emph{lift car} model: one car per lift, time for the doors, and an empty
+  trip when the car must return. We extend the step that removes conflicts (Algorithm~3 of \cite{GUO}): an AGV now
+  waits at the nearest waiting point that has a free place. When the lobbies have no limit and the lift model is
+  that of \cite{GUO}, our step gives exactly the same plans as \cite{GUO}.
+\item \emph{Planning in time order}. We cut each route at the lifts into \emph{legs}, one leg for each visit to a
+  floor. We plan the legs in the order in which the AGVs reach their floors. A system with a central server and one
+  server per floor plans in this order and gives the same plans as one central planner.
+\item A \emph{WIP limit} (work in progress) at $\pi$. It allows at most $W$ AGVs to be away from $\pi$ at the same
+  time. It removes most of the loss of time order when the lobbies are small.
+\item Proofs that the planner always finds a schedule without conflicts and that it runs in polynomial time. These
+  hold for any lobby size, either planning order and any order of priority.
+\item Tests on four layouts with 35 to 344 nodes. We compare with two standard methods, P-SIPP and PBS, on the same
+  routes and the same model. We report 95\% confidence intervals and paired statistical tests, planning times for
+  up to 80 AGVs, measures of fairness, and the effect of the priority order. The code and data are available at
+  TODO: repository link.
+\end{enumerate}
+
+% =================================================================================================
+\section{Related work}
+
+\paragraph*{AGV scheduling}
+Vis \cite{VIS} and Qiu et al.\ \cite{QIU} review the design and control of AGV systems. Some methods solve job
+assignment and routing together, either exactly \cite{b3,b4,b5} or with metaheuristics \cite{b6,b7,b8}. Other
+methods solve the two parts one after the other and can handle large systems \cite{b9,b10,b11}. The method of
+\cite{GUO} belongs to the second group.
+
+\paragraph*{Robots on several floors}
+Only a few studies plan robots that change floors by lift. Yuan et al.\ \cite{YUAN} plan AGV deliveries in a
+hospital with lifts and narrow corridors; they use a hyper-heuristic with simulation to reduce the makespan. Han et
+al.\ \cite{HAN} plan the paths of delivery robots in hotels with several floors and elevators. Lee et al.\
+\cite{LEE} test medication delivery robots in a busy hospital and study how the use of the elevators affects the
+deliveries. Habl et al.\ \cite{HABL} schedule several vehicles that share one track in an automated storage system
+with lifts. As far as we know, none of these studies adds waiting areas at the lifts to prioritized planning with
+time windows.
+
+\paragraph*{Multi-agent path finding (MAPF)}
+Prioritized planning was introduced by Erdmann and Lozano-P\'erez \cite{ERD}; Silver \cite{SIL} used it in
+cooperative A*. Safe interval path planning (SIPP) \cite{SIPP} plans one agent around the time windows of other
+agents. Our first baseline, P-SIPP, plans the AGVs one after another with SIPP. Priority-based search (PBS)
+\cite{PBS} searches over the orders of priority; it is our second baseline. Conflict-based search \cite{CBS} finds
+optimal plans, but it is too slow for our instance sizes. \v{C}\'ap et al.\ \cite{CAP} show that prioritized
+planning always finds a solution when every agent can wait at its start and goal without blocking other agents.
+Our proof uses the same idea: $\pi$ and the lobbies are such places. Lifelong MAPF \cite{MA17,RHCR} assigns pickup
+and delivery tasks online in warehouses. Our setting is offline, and every job has a due time. Stern et al.\
+\cite{STERN} define the common variants of MAPF.
+
+% =================================================================================================
+\section{Problem statement}\label{sec:problem}
+
+\paragraph*{Layout}
+The factory is a graph $G=(N,E)$. Each node $n$ is on floor $\phi(n)$. The edges are floor tracks $E_T$ and lifts
+$E_L$. An AGV needs time $\delta_e$ to travel edge $e$. A lift trip takes $\tau_L=\text{ride}+2\,\text{door}$.
+There is one parking station $\pi$. Each lift landing has a lobby, and $\Lambda$ is the set of lobbies. AGVs may
+wait only at the \emph{waiting points} $B$. In the method of \cite{GUO}, $B=\{\pi\}$; in our method,
+$B=\{\pi\}\cup\Lambda$. A lobby has $k$ places for waiting AGVs, and $\pi$ has no limit.
+
+\paragraph*{Jobs, AGVs and plans}
+A job $j$ is $(p_j,t_j,p'_j,t'_j)$: the pickup station and its desired time, and the delivery station and its due
+time. Loading takes $\eta$ and unloading takes $\eta'$. The AGVs $V_1,\dots,V_I$ start and end at $\pi$. The plan of
+$V_i$ is a route $R_i=(n_1,\dots,n_{M_i})$ with $n_1=n_{M_i}=\pi$, and one time window $[lt_m,rt_m]$ for each node
+$n_m$. The plan must satisfy three rules:
+(P1) $lt_1=0$;
+(P2) $lt_{m+1}=rt_m+\delta_{n_mn_{m+1}}$, so the AGV never stops on an edge;
+(P3) $rt_m-lt_m\ge d_m$, with equality if $n_m\notin B$, where $d_m$ is $\eta$, $\eta'$ or 0.
+So an AGV waits only at a waiting point.
+
+\paragraph*{Safety}
+Four rules apply to every two different AGVs. (S1) On a node that is not a waiting point, their windows are at least
+$\delta$ apart. (S2) At most $k$ AGVs wait in a lobby at the same time. A waiting AGV counts from $\delta/2$ before
+its window to $\delta/2$ after it; AGVs that only pass the lobby use the door lane and do not count. (S3) On a track,
+two AGVs that move in opposite directions are at least $\delta$ apart. This is the rule of \cite{GUO}; we also test a
+stricter rule for both directions. (S4) Two trips of one lift car are at least $\delta$ apart. If they go in the
+same direction, they are at least $\delta+E$ apart, because the car first returns empty, which takes $E$.
+
+\paragraph*{Measures}
+Let $C_j$ be the time when the delivery of job $j$ ends. We report the makespan $\max_j C_j$ (the time of the last
+delivery) and the total tardiness $\sum_j(C_j-t'_j)^+$. For fairness, we report the 95th percentile and the
+maximum of the lateness $(C_j-t'_j)^+$, and the Gini coefficient of the waiting time of each AGV. A Gini
+coefficient of 0 means that all AGVs wait equally long.
+
+\paragraph*{Two steps}
+The full problem contains the pickup-and-delivery problem with time windows for one vehicle. To decide whether that
+problem has a solution is already NP-complete \cite{SAV}. Like \cite{GUO}, we solve the problem in two steps.
+Algorithm~1 of \cite{GUO} assigns the jobs and fixes the routes $R_i$; we do not change it. Then we solve the
+\emph{timing problem}: we choose the windows so that (P1)--(P3) and (S1)--(S4) hold for the given routes. The timing
+problem always has a solution: the AGVs can simply run one after another. The questions are how good the schedule is
+and how fast we find it.
+
+% =================================================================================================
+\section{Method}\label{sec:method}
+
+Fig.~\ref{fig:method} shows the two main ideas.
+
+\begin{figure*}[t]
+\centering\includegraphics[width=0.9\textwidth]{figs/method.pdf}
+\caption{Our method. (a) When the lift is busy, an AGV of method A must wait at the parking station $\pi$, and its
+whole route starts later. In our method, it waits in the lobby next to the lift, and only until the lift is free.
+(b) The central server keeps the queue of legs in time order and books the lift trips. Each floor server keeps the
+time windows of its floor and runs GA3.}\label{fig:method}
+\end{figure*}
+
+\subsection{Prioritized planning of \cite{GUO}}
+The planner plans the AGVs in the order of priority. A store $S$ keeps the fixed windows of the AGVs that are
+already planned. The planner builds the windows of the next AGV node by node, each at its earliest time. When a
+window has a conflict, Algorithm~3 goes back along the route to $\pi$. For each window, it computes the shift $st$
+that removes the conflict and the largest shift $mt$ before the next fixed window. It repeats this until one shift
+$st^\ast$ works for all windows. Then it moves all windows after $\pi$ by $st^\ast$ and extends the window at
+$\pi$. So the AGV leaves $\pi$ later.
+
+\subsection{Lobbies and the extended Algorithm 3 (GA3)}
+For a node, a track or a lift, the \emph{forbidden set} $F$ contains all start times that break (S1)--(S4) against
+the store $S$. On a normal node or track, $F$ contains the open interval $(a-\delta,b+\delta)$ around each fixed
+window $[a,b]$. On a lift, the interval is $(a-\delta-E,b+\delta+E)$ for trips in the same direction. In a lobby,
+$F$ contains the times when $k$ other AGVs already wait there, extended by $\delta/2$ on both sides. A window is
+safe if and only if it does not meet $F$ (Lemma~1).
+
+GA3 changes only one step of Algorithm~3. Algorithm~3 always goes back to $\pi$. GA3 stops at the first waiting
+point that can hold the AGV for the whole wait. In detail, assume the conflict is at window $p$ and the current shift
+is $s$. GA3 goes back from $p$. It stops at the first window $m<p$ whose node is a waiting point and whose extended
+window $[lt_m, rt_m+s]$ does not meet $F$. A full lobby is treated like a normal node, and GA3 continues. Since $\pi$
+is never full, GA3 stops at $\pi$ in the worst case. Then GA3 moves windows $m+1,\dots,p$ by $s$ and extends window
+$m$. When $B=\{\pi\}$, GA3 is the same as Algorithm~3.
+
+\subsection{Planning in time order, and the system of servers}
+We cut each route at its lift trips into \emph{legs}; each leg is one visit to one floor. In \emph{priority order}
+(methods A and B), the planner plans all legs of $V_1$, then all legs of $V_2$, and so on, as in \cite{GUO}. In
+\emph{time order} (methods C, D and E), a queue holds one leg for each AGV. The key of a leg is the time at which the
+AGV reaches that floor. The planner always plans the leg with the earliest key and then adds the next leg of the same
+AGV to the queue. So an AGV with high priority no longer reserves the lift for its second trip before an AGV with
+low priority gets its first trip.
+
+Method C uses one central server and one server per floor. The central server assigns the jobs, books the lift
+trips and keeps the queue of legs. Each floor server keeps the windows of its floor and runs GA3 for the legs on its
+floor. Sometimes GA3 moves a leg on another floor. Then the central server sends the shift to that floor server; this
+needs two messages. Method D does the same computation in one process. C and D give the same plans
+(Proposition~1). So the servers do not change the quality, but they divide the data and the work by floor.
+
+\subsection{WIP limit (method E)}
+With small lobbies, time order sends too many AGVs out at the same time, and they fill the lobbies. Method E
+allows at most $W$ AGVs to be away from $\pi$. The next AGV, in the order of priority, leaves $\pi$ only after an
+AGV has returned. We choose $W$ for each layout, load and lobby size on separate job sets that we do not use for
+testing.
+
+% =================================================================================================
+\section{Properties}\label{sec:proofs}
+
+\begin{lemma}
+A window $[x,y]$ satisfies (S1)--(S4) against $S$ if and only if $[x,y]\cap F=\emptyset$.
+\end{lemma}
+\begin{proof}
+For (S1), (S3) and (S4), a gap $\delta'$ to a fixed window $[a,b]$ is broken if and only if $x<b+\delta'$ and
+$y>a-\delta'$. For (S2), the new AGV makes more than $k$ waiting AGVs if and only if its padded window meets a time
+when $k$ other AGVs already wait.
+\end{proof}
+
+\begin{lemma}\label{lem:pass}
+Assume that GA3 stops at a waiting point $q$ without a restart. Then, after the shift, all windows $q,\dots,p$ and
+the edge windows between them are safe.
+\end{lemma}
+\begin{proof}
+GA3 checked window $m$ with the shift $s_m$. By definition of $st_m$ and $mt_m$, every shift in
+$[s_m+st_m,\,s_m+mt_m]$ is safe for window $m$. The final shift is at least $s_m+st_m$, because the shift only
+grows. It is at most $s_m+mt_m$, because there was no restart. GA3 accepted window $q$ with the final shift.
+\end{proof}
+
+\begin{lemma}\label{lem:finite}
+GA3 restarts at most $2p\,\Omega$ times. Here $\Omega$ is the number of forbidden intervals on the nodes and edges of
+$n_1,\dots,n_p$.
+\end{lemma}
+\begin{proof}
+The shift grows strictly from one restart to the next. Each increase moves the start of one window to the end of a
+forbidden interval. There are at most $2p$ node and edge windows, so the shift can take at most $2p\,\Omega$ values.
+Each pass back along the route ends at $\pi$ at the latest, because $\pi$ has no forbidden times.
+\end{proof}
+
+\begin{theorem}[Completeness]
+Consider either planning order, with or without the WIP limit, any $k\ge1$ and any order of priority. The planner
+stops, and it returns a schedule that satisfies (P1)--(P3) and (S1)--(S4).
+\end{theorem}
+\begin{proof}
+We use induction over the windows that the planner adds. The planner places each new window at its earliest time,
+so (P2) and (P3) hold. If the window has a conflict, GA3 stops (Lemma~\ref{lem:finite}). Afterwards the window and
+all moved windows are safe against the store (Lemma~\ref{lem:pass}). GA3 moves both ends of an edge window by the same
+amount, so (P2) still holds. It extends only a window at a waiting point, so (P3) still holds. The safety rules are
+symmetric for two AGVs, so the windows that were fixed earlier stay safe. The WIP limit only extends the window at
+$\pi$, which has no limit.
+\end{proof}
+
+\begin{proposition}
+Method C (central server and floor servers) and method D (one planner in time order) give the same schedule.
+\end{proposition}
+\begin{proof}
+GA3 for a leg reads only the forbidden sets of the nodes and edges that it visits. The floor server has the sets of
+its floor, and the central server has the sets of the lifts. The central server forwards every shift of a leg on
+another floor. So each step is the same computation on the same data.
+\end{proof}
+
+\paragraph*{Running time}
+Algorithm~1 computes all shortest paths once and then evaluates $O(|J|\,I)$ scores. Let $\bar M$ be the length of the
+longest route. GA3 needs at most $2\bar M\Omega+1$ passes, and each pass checks $O(\bar M)$ windows. By
+Lemma~\ref{lem:pass}, each window needs at most one call of GA3. So for $M$ windows in total the planner needs
+$O(M\bar M^2\Omega^2)\subseteq O(M^5)$ time. This is polynomial. PBS, in contrast, may try a number of priority orders
+that grows exponentially with $I$. In our tests, GA3 needed 1.04--1.14 passes per conflict in time order and
+5--11 passes in method A. In 27{,}124 conflicts, one call of GA3 was always enough.
+
+% =================================================================================================
+\section{Test setup}\label{sec:setup}
+
+\paragraph*{Layouts}
+Table~\ref{tab:layouts} lists the four layouts. L1 is a factory with three floors of different shapes (a grid, a
+ring with a hub, and a comb) and four lifts. We generated L2 to L4: grids, or warehouse aisles with three cross
+aisles. They have two or three lifts between each pair of floors, and the nodes are 10\,m apart. Each lift landing
+has a lobby of 2\,m beside the lift door. $\pi$ is on floor 1.
+
+\begin{table}[t]
+\caption{Layouts and size of the test cases}\label{tab:layouts}
+\centering
+\begin{tabular}{lrlrrrr}
+\toprule
+ & floors & type & lifts & nodes & jobs & AGVs \\
+\midrule
+L1 & 3 & grid, ring, comb & 4 & 35 & 100 & 20 \\
+L2 & 3 & $6\times6$ grid & 4 & 116 & 150 & 20 \\
+L3 & 4 & $5\times10$ aisles & 6 & 212 & 200 & 30 \\
+L4 & 5 & $8\times8$ grid & 12 & 344 & 300 & 40 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph*{Jobs and parameters}
+We draw the pickup and delivery stations at random from all stations on all floors. The desired pickup time $t_j$
+is uniform in $[0,H]$. The due time is $t'_j = t_j + $ travel time $+\eta+\eta'+U[30,200]$\,s. For a heavy load,
+$H$ is 6\,s per job (600\,s for 100 jobs). For a medium load, $H$ is 24\,s per job. Further, $\delta=10$\,s,
+$\eta=\eta'=16$\,s, $\lambda=1$, and the speed is 1\,m/s. A lift ride takes 40\,s, the doors take 5\,s at each end
+($\tau_L=50$\,s), and an empty return takes 40\,s. Each random seed gives one \emph{job set}. All methods use the same
+job sets.
+
+\paragraph*{Methods}
+A is the method of \cite{GUO}: waiting only at $\pi$, priority order. B($k$) adds lobbies with $k$ places and keeps
+priority order. D($k$) uses lobbies and time order; C gives the same plans. E($k$) is D($k$) with the WIP limit.
+P-SIPP plans the AGVs one after another with SIPP and lets an AGV wait at any node; a waiting AGV blocks the node.
+PBS searches depth first, uses SIPP for single AGVs, and minimizes the sum of the return times; we stop it after
+60\,s. The name ``+L'' means that the baseline may also use lobbies without a limit. All methods use the same routes
+from Algorithm~1. So they differ only in the timing.
+
+\paragraph*{Statistics and checks}
+We report the mean and the 95\% confidence interval (Student $t$). To compare two methods, we use the paired Wilcoxon
+signed-rank test on the same job sets. A separate checker tests every schedule. It does not use GA3. It checks the
+nodes, the lobby places, the tracks, the order of the lift trips, and that AGVs wait only at waiting points. It found
+no violation. We used Python 3.11 with NetworkX and SciPy on one core of an AMD Ryzen 7 4800H.
+
+% =================================================================================================
+\section{Results}\label{sec:results}
+
+\subsection{Effect of each change (L1, 30 job sets)}
+Fig.~\ref{fig:main} shows the effect of each change. Here the lobbies have no limit, and a lift is a track, as in
+\cite{GUO}. With lobbies, the makespan falls from 7{,}713\,s (A) to 3{,}689\,s (B). With time order, it falls
+further to 2{,}708\,s (D). The whole fleet is back at $\pi$ after 2{,}868\,s. This is 11\% above a lower bound
+from the work of the lifts (2{,}593\,s). Both changes give a lower makespan in 30 of 30 job sets ($p<10^{-8}$). C
+and D give the same plans in 300 of 300 cases (10 settings $\times$ 30 job sets). The stricter track rule changes
+the makespans by less than 3\%. Fig.~\ref{fig:gantt} shows the schedules of one job set. In A the AGVs wait in a
+queue at $\pi$. In C they wait for a short time in the lobbies.
+
+\begin{figure*}[t]
+\centering\includegraphics[width=\textwidth]{figs/main_ci.pdf}
+\caption{L1, heavy load, 30 job sets: makespan, tardiness and waiting for A (method of \cite{GUO}), B (lobbies),
+and D and C (lobbies and time order). Mean and 95\% confidence interval.}\label{fig:main}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering\includegraphics[width=\textwidth]{figs/gantt.pdf}
+\caption{Schedules of one job set with A, B and C. The waiting (grey) moves from $\pi$ to the lobbies.}\label{fig:gantt}
+\end{figure*}
+
+Time order is not better at every load. Fig.~\ref{fig:sweep} shows the results for different loads. At heavy and
+medium load, D has a lower tardiness than B. This holds in 30 of 30 job sets for $H\le1200$\,s and in 24 of 30 for
+$H=2400$\,s. At light load ($H=9600$\,s), B has the lower tardiness; D is lower in only 7 of 30 job sets. When the
+lifts are often free, priority order costs little. Time order, in contrast, lets every AGV start at once.
+
+\begin{figure*}[t]
+\centering\includegraphics[width=\textwidth]{figs/load_sweep.pdf}
+\caption{Results on L1 for different loads (pickup times in $[0,H]$, $H$ from 600 to 9600\,s).}\label{fig:sweep}
+\end{figure*}
+
+\subsection{Lobbies with few places, and the lift car}
+Fig.~\ref{fig:lobby} uses the lift car model. Here the best method depends on the lobby size $k$. Without a limit
+($k=\infty$), D reaches 4{,}383\,s, B 5{,}418\,s and A 10{,}180\,s. With small lobbies, time order alone gives a
+higher makespan than priority order: D(1) reaches 12{,}730\,s and D(2) 8{,}583\,s, while B(1) reaches 6{,}850\,s and
+B(2) 5{,}831\,s. The reason is that all AGVs leave at once and fill the lobbies; then GA3 must go back to $\pi$. The
+WIP limit removes most of this loss. E(2) reaches 5{,}693\,s, which does not differ significantly from B(2)
+($p=0.25$). E(4) reaches 4{,}583\,s and is lower than B(4) in 30 of 30 job sets. With one place per lobby, priority
+order (B) is still the best.
+
+\begin{figure*}[t]
+\centering\includegraphics[width=\textwidth]{figs/lobby_capacity.pdf}
+\caption{L1 with the lift car model: makespan for different lobby sizes $k$ for B, D and E (30 job
+sets).}\label{fig:lobby}
+\end{figure*}
+
+\subsection{Comparison with MAPF baselines}
+Table~\ref{tab:base} shows the results on L1 at heavy load. If AGVs may wait at any node (P-SIPP, PBS), the
+makespan is lower than with method A. Lobbies reduce it more (P-SIPP+L, PBS+L). P-SIPP+L and B($\infty$) do not
+differ significantly. So waiting at any node gives no gain over waiting in the lobbies. D($\infty$) has a makespan
+769\,s (15\%) lower than PBS+L, the best baseline, in 30 of 30 job sets. D($\infty$) also plans about 40 times
+faster. At medium load, PBS+L has a higher makespan than P-SIPP+L (6{,}021\,s and 5{,}589\,s). The reason is that
+PBS minimizes the sum of the return times, not the makespan. D reaches 4{,}806\,s.
+
+\begin{table}[t]
+\caption{L1, heavy load, lift car model, 30 job sets (mean $\pm$ 95\% confidence interval)}\label{tab:base}
+\centering
+\begin{tabular}{lrrr}
+\toprule
+method & makespan (s) & tardiness ($10^3$\,s) & time (s) \\
+\midrule
+A \cite{GUO} & 10{,}180 $\pm$ 474 & 419 $\pm$ 26 & 0.17 \\
+P-SIPP & 7{,}833 $\pm$ 340 & 306 $\pm$ 16 & 0.05 \\
+PBS & 7{,}179 $\pm$ 289 & 259 $\pm$ 12 & 1.86 \\
+P-SIPP+L & 5{,}402 $\pm$ 168 & 191 $\pm$ 9 & 0.04 \\
+PBS+L & 5{,}152 $\pm$ 186 & 176 $\pm$ 9 & 2.12 \\
+B($\infty$) & 5{,}418 $\pm$ 163 & 192 $\pm$ 8 & 0.04 \\
+D($\infty$) = C & \textbf{4{,}383} $\pm$ 154 & \textbf{146} $\pm$ 7 & 0.05 \\
+E(4) & 4{,}583 $\pm$ 170 & 169 $\pm$ 10 & 0.05 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Larger layouts and planning time}
+Table~\ref{tab:layouts_res} and Fig.~\ref{fig:layouts} show the results on the four layouts, with 20 job sets for
+each layout and load. In every layout and load, D($\infty$) or E(4) has the lowest makespan. D($\infty$) has a lower
+makespan than PBS+L in all 160 pairs of test cases, by 13--24\%. Its total tardiness is also lower in every layout
+and load ($p<10^{-3}$). The gap to method A grows with the size of the layout: A has a $2.3$ times higher makespan on
+L1 at heavy load, and a $4.6$ times higher makespan on L4 at medium load. The WIP limit helps when the lobbies are
+full. On L2 at heavy load, E(4) is 1{,}633\,s lower than D(4); on L3, it is 4{,}410\,s lower (20 of 20 job sets each).
+At medium load, the WIP limit makes little difference.
+
+\begin{table}[t]
+\caption{Makespan (s) on four layouts, mean of 20 job sets}\label{tab:layouts_res}
+\centering
+\begin{tabular}{llrrrr}
+\toprule
+ & load & A & PBS+L & D($\infty$) & E(4) \\
+\midrule
+L1 & heavy & 10{,}180 & 5{,}025 & \textbf{4{,}364} & 4{,}543 \\
+L1 & medium & 12{,}218 & 5{,}927 & \textbf{4{,}730} & 4{,}780 \\
+L2 & heavy & 15{,}683 & 7{,}596 & \textbf{6{,}103} & 6{,}474 \\
+L2 & medium & 20{,}270 & 9{,}072 & 7{,}105 & \textbf{7{,}066} \\
+L3 & heavy & 29{,}309 & 11{,}892 & \textbf{9{,}539} & 10{,}749 \\
+L3 & medium & 39{,}872 & 14{,}090 & \textbf{10{,}782} & 11{,}986 \\
+L4 & heavy & 27{,}524 & 9{,}701 & \textbf{7{,}680} & 8{,}591 \\
+L4 & medium & 48{,}956 & 13{,}968 & 10{,}645 & \textbf{10{,}518} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering\includegraphics[width=\textwidth]{figs/layouts.pdf}
+\caption{Makespan and tardiness of each method divided by that of D($\infty$), on four layouts (log scale; mean
+over job sets and 95\% confidence interval). Values above 1 are worse than D($\infty$).}\label{fig:layouts}
+\end{figure*}
+
+Fig.~\ref{fig:scaling} shows the planning time. On a grid with three floors, D needs 0.05\,s for 56 nodes and
+0.10\,s for 440 nodes. PBS+L needs 2.5--8\,s. When the fleet grows from 10 to 80 AGVs (5 jobs per AGV), the time of D
+grows from 0.02\,s to 0.57\,s, about as $I^{1.6}$. PBS+L needs 54\,s for 40 AGVs. For 80 AGVs it found no solution
+within 60\,s. On L3 and L4 at heavy load, PBS+L needs 41--50\,s on average, which is close to its limit. When other
+programs slowed down the computer, some of these runs reached the limit. So the success of PBS depends on its time
+limit. Our planner always finds a solution (Theorem~1).
+
+\begin{figure*}[t]
+\centering\includegraphics[width=\textwidth]{figs/scaling.pdf}
+\caption{Planning time for different layout sizes (left) and fleet sizes (right), log scale.}\label{fig:scaling}
+\end{figure*}
+
+\subsection{Fairness and the priority order}
+Time order shares the waiting time more equally among the AGVs (Fig.~\ref{fig:fair}). For D($\infty$), the Gini
+coefficient of the waiting time per AGV is 0.14--0.18. For A, B, P-SIPP+L and PBS+L, it is 0.35--0.50. D is lower than
+B in 20 of 20 job sets in every layout and load. In priority order, the AGVs with low priority do most of the waiting:
+the Spearman correlation between priority rank and waiting time is 0.88--0.99 at heavy load. In time order, it is
+0.26--0.48. The 95th percentile of the lateness of jobs is 28--45\% lower for D than for B. It is 24--51\% lower than
+for PBS+L, on the job sets that PBS+L solved. (In this study, PBS+L found a solution within 60\,s for only 15 of
+20 job sets on L3 and 10 of 20 on L4 at heavy load.) Time order also has a cost. At medium load, more jobs are a
+little late: 89--96\% with D and 78--88\% with B. So D avoids a few very late jobs, but many jobs are a little late.
+The WIP limit lets AGVs leave $\pi$ in the order of priority, so part of the unequal waiting returns: the Gini
+coefficient of E(4) is 0.23--0.29 at heavy load.
+
+\begin{figure*}[t]
+\centering\includegraphics[width=\textwidth]{figs/fairness.pdf}
+\caption{Fairness on four layouts: 95th percentile and maximum of the lateness of jobs (log scale), and the Gini
+coefficient of the waiting time per AGV (20 job sets, 95\% confidence interval).}\label{fig:fair}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering\includegraphics[width=\textwidth]{figs/priority.pdf}
+\caption{Effect of the priority order of the AGVs: makespan and tardiness divided by those with the default order
+(AGV-01 first), over 4 layouts, 2 loads and 20 job sets (160 cases per method; mean and 95\% confidence interval).}\label{fig:prio}
+\end{figure*}
+
+We also replaced the default priority order with five other orders: random, most work first, least work first,
+earliest due date, and least slack. The routes stay the same (Fig.~\ref{fig:prio}). Over 160 cases per method, the
+makespan of D changes by at most 1\% and its tardiness by at most 4\%. For A, B and P-SIPP+L, the makespan changes by
+up to 7.5\% and the tardiness by up to 24\%. For these methods, ``least work first'' and random orders give the
+highest values. So with time order, the user does not need to choose the priority order, which \cite{GUO} leaves
+open.
+
+% =================================================================================================
+\section{Discussion and limitations}
+
+Our results suggest two main effects. First, AGVs wait at the place of the conflict (the lobby) instead of at
+$\pi$. Second, the AGVs use the lifts in the order in which they arrive, not in the order of priority. The system of
+servers does not change the quality, because it computes the same plans as one planner. It divides the data by
+floor. On L1 it needs about 570 messages per job set, of which about 117 move legs on another floor.
+
+Our work has six limitations. (i) The routes come from Algorithm~1, and the timing step does not change them.
+(ii) Travel times are fixed, and we plan offline. Delays and breakdowns would need new planning, which we did not
+test. (iii) A lift car carries one AGV. (iv) Layouts L2 to L4 are generated, not real. (v) We implemented PBS
+ourselves and stopped it after 60\,s. (vi) At light load, or with one place per lobby, priority order gives better
+results. So the method should be chosen based on the load and the lobby size.
+
+% =================================================================================================
+\section{Conclusion}
+
+We let AGVs wait in lift lobbies and planned the legs of their routes in time order. With these two changes, the
+prioritized planner of \cite{GUO} works in factories with several floors, lift cars and lobbies with few places.
+The planner still always finds a schedule, and its running time is still polynomial. On the same routes, its
+makespan is 13--24\% lower than that of PBS, and it needs a small part of the planning time. Future work: new
+planning after delays and breakdowns, lift cars for several AGVs, and planning the routes together with the timing.
+
+% =================================================================================================
+% TODO: check every entry (authors, venue, year, pages) before submission; convert to BibTeX if the venue wants it.
+\begin{thebibliography}{99}
+\bibitem{GUO} Y. Guo, J. Yao, J. Li, R. Su, and K. V. Ling, ``Prioritized planning for large-scale multiple-AGV
+  scheduling problem in smart manufacturing,'' in \emph{Proc. Int. Conf. Control, Automation, Robotics and Vision
+  (ICARCV)}, 2024.
+\bibitem{b3} G. Desaulniers, A. Langevin, D. Riopel, and B. Villeneuve, ``Dispatching and conflict-free routing of
+  automated guided vehicles: An exact approach,'' \emph{Int. J. Flexible Manufacturing Systems}, vol.~15, no.~4,
+  pp.~309--331, 2003.
+\bibitem{b4} S. B. Akkaya and M. A. G\"ok\c{c}e, ``Intelligent scheduling and routing of a heterogenous fleet of
+  AGVs in a production environment with partial recharge,'' in \emph{Int. Conf. Intelligent and Fuzzy Systems},
+  Springer, 2022, pp.~568--576.
+\bibitem{b5} Y. Guo, J. Yao, R. Su, K. Ling, B. S. Han, and H. Y. A. Wong, ``A MILP model for conflict-free routing
+  problem with partial charging in multiple-AGV system,'' in \emph{IEEE ICCA}, 2024, pp.~749--754.
+\bibitem{b6} K. Nishida and T. Nishi, ``Dynamic optimization of conflict-free routing of automated guided vehicles
+  for just-in-time delivery,'' \emph{IEEE Trans. Autom. Sci. Eng.}, vol.~20, no.~3, pp.~2099--2114, 2022.
+\bibitem{b7} J. Li, Y. Guo, J. Yao, Z. Hu, R. Su, B. S. Han, and H. Y. A. Wong, ``Hybrid metaheuristics for
+  integrated dispatching and conflict-free vehicle routing of AGVs in flexible manufacturing systems,'' in
+  \emph{IEEE CIS-RAM}, 2023, pp.~134--139.
+\bibitem{b8} X. Lyu, Y. Song, C. He, Q. Lei, and W. Guo, ``Approach to integrated scheduling problems considering
+  optimal number of automated guided vehicles and conflict-free routing in flexible manufacturing systems,''
+  \emph{IEEE Access}, vol.~7, pp.~74909--74924, 2019.
+\bibitem{b9} S. Riazi, K. Bengtsson, and B. Lennartson, ``Energy optimization of large-scale AGV systems,''
+  \emph{IEEE Trans. Autom. Sci. Eng.}, vol.~18, no.~2, pp.~638--649, 2020.
+\bibitem{b10} S. Riazi, T. Diding, P. Falkman, K. Bengtsson, and B. Lennartson, ``Scheduling and routing of AGVs for
+  large-scale flexible manufacturing systems,'' in \emph{IEEE CASE}, 2019, pp.~891--896.
+\bibitem{b11} Y. Hu, L. Dong, and L. Xu, ``Multi-AGV dispatching and routing problem based on a three-stage
+  decomposition method,'' \emph{Math. Biosci. Eng.}, vol.~17, no.~5, pp.~5150--5172, 2020.
+\bibitem{VIS} I. F. A. Vis, ``Survey of research in the design and control of automated guided vehicle systems,''
+  \emph{Eur. J. Oper. Res.}, vol.~170, no.~3, pp.~677--709, 2006.
+\bibitem{QIU} L. Qiu, W.-J. Hsu, S.-Y. Huang, and H. Wang, ``Scheduling and routing algorithms for AGVs: a survey,''
+  \emph{Int. J. Production Research}, vol.~40, no.~3, pp.~745--760, 2002.
+\bibitem{ERD} M. Erdmann and T. Lozano-P\'erez, ``On multiple moving objects,'' \emph{Algorithmica}, vol.~2,
+  pp.~477--521, 1987.
+\bibitem{SIL} D. Silver, ``Cooperative pathfinding,'' in \emph{Proc. AIIDE}, 2005.
+\bibitem{SIPP} M. Phillips and M. Likhachev, ``SIPP: Safe interval path planning for dynamic environments,'' in
+  \emph{Proc. IEEE ICRA}, 2011.
+\bibitem{PBS} H. Ma, D. Harabor, P. J. Stuckey, J. Li, and S. Koenig, ``Searching with consistent prioritization for
+  multi-agent path finding,'' in \emph{Proc. AAAI}, 2019.
+\bibitem{CBS} G. Sharon, R. Stern, A. Felner, and N. R. Sturtevant, ``Conflict-based search for optimal multi-agent
+  pathfinding,'' \emph{Artificial Intelligence}, vol.~219, pp.~40--66, 2015.
+\bibitem{CAP} M. \v{C}\'ap, P. Nov\'ak, A. Kleiner, and M. Seleck\'y, ``Prioritized planning algorithms for
+  trajectory coordination of multiple mobile robots,'' \emph{IEEE Trans. Autom. Sci. Eng.}, vol.~12, no.~3,
+  pp.~835--849, 2015.
+\bibitem{MA17} H. Ma, J. Li, T. K. S. Kumar, and S. Koenig, ``Lifelong multi-agent path finding for online pickup and
+  delivery tasks,'' in \emph{Proc. AAMAS}, 2017.
+\bibitem{RHCR} J. Li, A. Tinka, S. Kiesel, J. W. Durham, T. K. S. Kumar, and S. Koenig, ``Lifelong multi-agent path
+  finding in large-scale warehouses,'' in \emph{Proc. AAAI}, 2021.
+\bibitem{STERN} R. Stern et al., ``Multi-agent pathfinding: Definitions, variants, and benchmarks,'' in
+  \emph{Proc. SoCS}, 2019.
+\bibitem{SAV} M. W. P. Savelsbergh, ``Local search in routing problems with time windows,'' \emph{Annals of
+  Operations Research}, vol.~4, pp.~285--305, 1985.
+\bibitem{YUAN} H. Yuan, X. Chen, J. Zhu, and R. Bai, ``A simulation hyper-heuristic method for multi-floor AGV
+  delivery services in hospitals,'' in \emph{Proc. IEEE Symp. Series on Computational Intelligence (SSCI)}, 2023,
+  pp.~1221--1226, doi: 10.1109/SSCI52147.2023.10371983.
+\bibitem{HAN} L. Han, J. Ding, S. Liu, and M. Meng, ``The path planning problem of robotic delivery in multi-floor
+  hotel environments,'' \emph{Sensors}, vol.~25, no.~6, art.~1783, 2025, doi: 10.3390/s25061783.
+\bibitem{LEE} Y. Lee et al., ``Feasibility of autonomous medication delivery robots considering elevator
+  utilization in high-traffic hospital environments,'' \emph{Digital Health}, vol.~12, 2026,
+  doi: 10.1177/20552076261437181.
+\bibitem{HABL} A. Habl, A. Evseev, and J. Fottner, ``Scheduling and controlling multiple vehicles on a common track
+  in high-powered automated vehicle storage and retrieval systems,'' in \emph{Proc. Winter Simulation Conf. (WSC)},
+  2021.
+\end{thebibliography}
+
+\end{document}
