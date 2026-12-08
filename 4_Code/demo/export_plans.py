@@ -60,7 +60,7 @@ def run(meth, seed):
     fin = final_job_times(r["plans"], agvs, prm)
     out = dict(makespan=m["makespan_last_delivery"], fleet_back=m["fleet_back_at_parking"],
                tardiness=m["tardiness_final"], deliveries=sorted(v["delivery_done"] for v in fin.values()),
-               agvs=[])
+               assign={jid: e["agv"] for jid, e in r["estimate"].items()}, agvs=[])
     for a in agvs:
         p = r["plans"][a.i]
         kinds = {}
@@ -86,8 +86,9 @@ def main():
                         lobby=bool(d.get("lobby")))
     edges = [dict(u=u, v=v, lift=L.is_lift(u, v)) for u, v in L.G.edges]
     stations = sorted({j.p for j in jobs} | {j.p_prime for j in jobs})
+    job_list = [dict(id=j.j, p=j.p, t=j.t, q=j.p_prime, tq=j.t_prime, agv=A["assign"][j.j]) for j in jobs]
     data = dict(seed=a.seed, pi=L.pi, floor_height=FLOOR_HEIGHT, nodes=nodes, edges=edges, stations=stations,
-                configs={"A": A, "C": C})
+                jobs=job_list, configs={"A": A, "C": C})
     path = os.path.join(HERE, f"plans_seed{a.seed}.json")
     json.dump(data, open(path, "w"), indent=1)
     print(f"wrote {path}: A makespan {A['makespan']:.0f} s, C makespan {C['makespan']:.0f} s")

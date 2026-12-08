@@ -181,14 +181,34 @@ if opt["mode"] == "tour":
         box(f"agv{i}", SLOTS[i] + Vector((0, 0, 0.6)), AGV_SIZE, STATE["wait"])
     sc.frame_start, sc.frame_end = 1, n_frames
 else:
-    sc.render.resolution_x, sc.render.resolution_y = 1920, 540
-    cam_data.type, cam_data.ortho_scale = "ORTHO", ORTHO
-    cam.location = place_camera(-84, 21, 400)
+    T0 = float(opt.get("t0", 0))                                   # plan time of frame 1
+    if opt["mode"] == "hero":                                       # perspective shot, no overlay text
+        sc.render.resolution_x, sc.render.resolution_y = 1920, 1080
+        n_hero = int(opt["frames"]) or 300
+        if opt.get("shot") == "parking":                            # close to the parking station, slow push in
+            cam_data.lens = 50
+            for o in labels:                                        # fframes labels this shot itself
+                o.hide_render = True
+            target.location = P(PI) + Vector((-8, 2, 0))
+            for f_, (az, el, dist) in ((1, (-120, 32, 95)), (n_hero, (-98, 24, 62))):
+                cam.location = target.location + Vector((dist * math.cos(math.radians(el)) * math.cos(math.radians(az)),
+                                                         dist * math.cos(math.radians(el)) * math.sin(math.radians(az)),
+                                                         dist * math.sin(math.radians(el))))
+                cam.keyframe_insert("location", frame=f_)
+        else:                                                       # wide orbit over the whole factory
+            cam_data.lens = 30
+            for f_, (az, el, dist) in ((1, (-140, 40, 245)), (n_hero, (-55, 24, 205))):
+                cam.location = place_camera(az, el, dist)
+                cam.keyframe_insert("location", frame=f_)
+    else:
+        sc.render.resolution_x, sc.render.resolution_y = 1920, 540
+        cam_data.type, cam_data.ortho_scale = "ORTHO", ORTHO
+        cam.location = place_camera(-84, 21, 400)
     face_camera(labels)
     cfg = D["configs"][opt["config"]]
     lobbies = {n for n, d in NODES.items() if d["lobby"]}
     waiting_points = {PI} | (lobbies if opt["config"] != "A" else set())
-    frame = lambda t: 1 + t / SPEED
+    frame = lambda t: 1 + (t - T0) / SPEED
     prefs = bpy.context.preferences.edit
     lift_edges = [{e["u"], e["v"]} for e in D["edges"] if e["lift"]]
     for i, a in enumerate(cfg["agvs"]):
@@ -219,6 +239,9 @@ else:
         for t, col in cols:
             o.color = col
             o.keyframe_insert("color", frame=frame(t))
+if opt["mode"] == "hero":
+    sc.frame_start, sc.frame_end = 1, n_hero
+elif opt["mode"] == "sim":
     # overlay text fixed to the camera (orthographic: units = scene metres)
     title = {"A": "Method A (Guo et al. 2024): AGVs may wait only at the parking station",
              "C": "Our method C: AGVs also wait in lift lobbies, legs planned in time order"}[opt["config"]]

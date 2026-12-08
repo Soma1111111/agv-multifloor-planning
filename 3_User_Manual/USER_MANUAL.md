@@ -43,10 +43,11 @@ Words used in this manual:
 | Folder | Contents |
 |---|---|
 | `1_Presentation/` | the slide deck and the document with the sources of all numbers |
-| `2_Demo_Video/` | the demo video |
+| `2_Demo_Video/` | the demo film (`demo_film.mp4`, 4 min 42 s) and the short Blender video (`demo_video.mp4`) |
 | `3_User_Manual/` | this manual |
 | `4_Code/agv_code/` | all Python code of the planner and the experiments, and the saved results (`results_*/`) |
 | `4_Code/demo/` | the scripts that build the demo video with Blender |
+| `4_Code/demo_film/` | the demo film, written in Rust with fframes |
 | `4_Code/paper_figures/` | the script that draws the figures of the paper |
 | `5_Report/` | the full report (`Report.pdf`), the proofs (`formal_model.pdf`) and the work summary |
 | `6_Paper/` | the 8-page conference paper (`paper.pdf`), its LaTeX source and figures |
@@ -180,7 +181,15 @@ tectonic -X compile formal_model.tex          # the proofs
 
 `6_Paper/WRITING_GUIDE.md` lists the writing rules used for the report and the paper.
 
-# 9. The demo video
+# 9. The demo videos
+
+`2_Demo_Video/` has two videos made from the same plans:
+
+- `demo_film.mp4` (4 min 42 s, silent): the full demo film. It explains the problem, the method and the results.
+  It is made with fframes in `4_Code/demo_film/`; see section 9.2.
+- `demo_video.mp4` (1 min 46 s): the short Blender video; see section 9.1.
+
+## 9.1 The short Blender video
 
 In the folder `4_Code/demo/`:
 
@@ -199,6 +208,27 @@ To open the factory in Blender yourself:
 blender -P blender_scene.py -- --json plans_seed7.json --mode sim --config C --still 200
 ```
 
+## 9.2 The demo film (fframes)
+
+The film is a Rust program in `4_Code/demo_film/`. It uses [fframes](https://github.com/dmtrKovalenko/fframes),
+which draws every frame as SVG and encodes the video with ffmpeg. All schedules in the film are drawn from
+`4_Code/demo/plans_seed7.json`; the 3D shots in `4_Code/demo_film/footage/` are Blender renders of the same plans.
+
+It needs Linux or macOS (on Windows: WSL with Ubuntu) and Rust (<https://rustup.rs>). On Ubuntu:
+
+```
+sudo apt-get install -y yasm nasm pkg-config libx264-dev libx265-dev \
+    libopus-dev libclang-dev clang ninja-build libvpx-dev libasound2-dev
+cd 4_Code/demo_film
+export FFMPEG_FORCE_BUILD=1
+cargo build --release
+cargo run --release -- render -o ../../2_Demo_Video/demo_film.mp4
+```
+
+The first build compiles ffmpeg and takes about 15 minutes; rendering takes about 4 minutes on the CPU.
+`cargo run --release -- timeline` lists the 19 scenes, and `cargo run --release -- frame Race@20s` writes one
+frame as a PNG. `4_Code/demo_film/README.md` lists the scenes and how each Blender clip was made.
+
 # 10. Problems and solutions
 
 | Problem | Solution |
@@ -207,4 +237,5 @@ blender -P blender_scene.py -- --json plans_seed7.json --mode sim --config C --s
 | `ModuleNotFoundError: scipy` | `pip install -r requirements.txt` |
 | PBS runs "not solved" | the computer was busy; use `--redo-pbs` (fairness study) or close other programs |
 | the fairness or baseline script stops with "run ... first" | run `agv_experiments_lifts.py` or `agv_experiments_layouts.py` first (section 5) |
+| the film does not link: `undefined reference` to an x264 function | set `FFMPEG_FORCE_BUILD=1` and build again |
 | Blender not found | pass `--blender "C:\path\to\blender.exe"` to `make_demo.py` |

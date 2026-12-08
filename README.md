@@ -25,9 +25,9 @@ AGVs away from the parking station (WIP limit) helps when the lobbies are small.
 | Folder | Contents |
 |---|---|
 | [`1_Presentation/`](1_Presentation/) | the slide deck (51 slides) and [the sources of all its numbers](1_Presentation/Number_Sources_for_Walkthrough_Deck.docx) |
-| [`2_Demo_Video/`](2_Demo_Video/) | [`demo_video.mp4`](2_Demo_Video/demo_video.mp4): 1 min 46 s, made with Blender from the real plans |
+| [`2_Demo_Video/`](2_Demo_Video/) | [`demo_film.mp4`](2_Demo_Video/demo_film.mp4): the demo film, 4 min 42 s, made with fframes and Blender from the real plans; [`demo_video.mp4`](2_Demo_Video/demo_video.mp4): a short Blender-only version (1 min 46 s) |
 | [`3_User_Manual/`](3_User_Manual/) | [`USER_MANUAL.pdf`](3_User_Manual/USER_MANUAL.pdf): installation, all commands, options, using the planner in your own code |
-| [`4_Code/`](4_Code/) | all code and all outputs: the planner and the experiments with every result folder ([`agv_code/`](4_Code/agv_code/)), the Blender demo scripts ([`demo/`](4_Code/demo/)), the figure script ([`paper_figures/`](4_Code/paper_figures/)) |
+| [`4_Code/`](4_Code/) | all code and all outputs: the planner and the experiments with every result folder ([`agv_code/`](4_Code/agv_code/)), the Blender demo scripts ([`demo/`](4_Code/demo/)), the demo film ([`demo_film/`](4_Code/demo_film/)), the figure script ([`paper_figures/`](4_Code/paper_figures/)) |
 | [`5_Report/`](5_Report/) | [`Report.pdf`](5_Report/Report.pdf): the full project report with references (11 pages); [`formal_model.pdf`](5_Report/formal_model.pdf): the full proofs; [`WORK_SUMMARY_2026-12-06.pdf`](5_Report/WORK_SUMMARY_2026-12-06.pdf): summary of the research work |
 | [`6_Paper/`](6_Paper/) | [`paper.pdf`](6_Paper/paper.pdf): the 8-page conference paper (IEEE format) with its LaTeX source and figures |
 
@@ -71,6 +71,11 @@ jobs, 20 AGVs) with the method of Guo et al. and with our method, and
 [`4_Code/demo/blender_scene.py`](4_Code/demo/blender_scene.py) builds the 3-floor factory in Blender and moves each
 AGV exactly as planned. [`4_Code/demo/make_demo.py`](4_Code/demo/make_demo.py) renders everything and joins it with
 ffmpeg into `2_Demo_Video/demo_video.mp4`.
+
+The longer demo film `2_Demo_Video/demo_film.mp4` is a Rust program in [`4_Code/demo_film/`](4_Code/demo_film/),
+written with [fframes](https://github.com/dmtrKovalenko/fframes). It draws the graph of the factory, the jobs and
+all schedules from the same plans, and plays the Blender shots of those plans in between. See its
+[README](4_Code/demo_film/README.md).
 
 ## Reference
 
