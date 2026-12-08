@@ -1,7 +1,6 @@
 __pycache__/
 *.pyc
-agv_code/agv_code/*_log.txt
-demo/build/
+4_Code/demo/build/
 HOW_TO_CONTINUE.md
 /requirements.txt
 Prioritized_Planning_for_Large-Scale_Multiple-AGV_Scheduling_Problem_in_Smart_Manufacturing.pdf

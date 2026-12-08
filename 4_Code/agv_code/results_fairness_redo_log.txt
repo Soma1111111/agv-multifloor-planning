@@ -1,0 +1,182 @@
+L3 heavy 1 solved
+L3 heavy 2 solved
+L3 heavy 3 solved
+L3 heavy 5 solved
+L3 heavy 6 FAILED
+L3 heavy 7 FAILED
+L3 heavy 8 FAILED
+L3 heavy 9 FAILED
+L3 heavy 10 FAILED
+L3 heavy 12 FAILED
+L3 heavy 13 solved
+L3 heavy 14 solved
+L3 heavy 15 solved
+L3 heavy 16 solved
+L3 heavy 17 solved
+L3 heavy 18 solved
+L3 heavy 19 solved
+L3 heavy 20 solved
+L3 medium 11 solved
+L4 heavy 1 solved
+L4 heavy 3 solved
+L4 heavy 4 FAILED
+L4 heavy 5 FAILED
+L4 heavy 6 FAILED
+L4 heavy 7 FAILED
+L4 heavy 8 FAILED
+L4 heavy 9 FAILED
+L4 heavy 10 FAILED
+L4 heavy 11 solved
+L4 heavy 12 solved
+L4 heavy 13 solved
+L4 heavy 14 FAILED
+L4 heavy 15 solved
+L4 heavy 16 FAILED
+L4 heavy 17 FAILED
+L4 heavy 18 FAILED
+L4 heavy 19 FAILED
+L4 heavy 20 FAILED
+FAIRNESS AND PRIORITY ORDER - 4 layouts x 2 loads x 20 job sets, lift car model, paper track rule; every plan verified
+lateness_j = max(0, delivery done - t'_j);  Gini over the waiting time of the AGVs with jobs;
+rho = Spearman(priority number, waiting time) - > 0 means low-priority AGVs wait more
+
+=== PART 1: fairness with the default priority order (mean ± 95% CI)
+--- L1, heavy load
+method     solved           late jobs (%)        p95 lateness (s)        max lateness (s)        Gini of AGV wait     rho(priority, wait)
+A           20/20                  98 ± 1             8,833 ± 616             9,388 ± 640             0.38 ± 0.01             0.89 ± 0.04
+B(inf)      20/20                  96 ± 1             4,196 ± 163             4,569 ± 174             0.36 ± 0.01             0.96 ± 0.02
+D(inf)      20/20                  97 ± 1             2,887 ± 196             3,559 ± 221             0.16 ± 0.01             0.28 ± 0.10
+D(4)        20/20                  98 ± 1             3,615 ± 379             4,366 ± 513             0.18 ± 0.01             0.26 ± 0.10
+E(4)        20/20                  98 ± 1             3,471 ± 214             3,737 ± 206             0.23 ± 0.01             0.71 ± 0.05
+P-SIPP+L    20/20                  96 ± 1             4,177 ± 184             4,540 ± 184             0.37 ± 0.01             0.96 ± 0.02
+PBS+L       20/20                  95 ± 1             3,811 ± 244             4,227 ± 239             0.38 ± 0.01             0.72 ± 0.06
+    D(inf) vs PBS+L  : tard_p95 -924 (20/20, p=1.9e-06);  tard_max -668 (20/20, p=1.9e-06);  gini_wait -0.23 (20/20, p=1.9e-06)
+    D(inf) vs B(inf) : tard_p95 -1,309 (20/20, p=1.9e-06);  tard_max -1,010 (20/20, p=1.9e-06);  gini_wait -0.21 (20/20, p=1.9e-06)
+      E(4) vs D(4)   : tard_p95 -144 (10/20, p=5.2e-01);  tard_max -629 (15/20, p=8.5e-04);  gini_wait +0.05 (3/20, p=3.6e-05)
+
+--- L1, medium load
+method     solved           late jobs (%)        p95 lateness (s)        max lateness (s)        Gini of AGV wait     rho(priority, wait)
+A           20/20                  83 ± 2             9,635 ± 703            10,746 ± 750             0.42 ± 0.03             0.39 ± 0.15
+B(inf)      20/20                  79 ± 2             3,148 ± 318             3,969 ± 366             0.35 ± 0.01             0.87 ± 0.06
+D(inf)      20/20                  89 ± 3             1,972 ± 148             2,262 ± 172             0.15 ± 0.02            -0.34 ± 0.13
+D(4)        20/20                  90 ± 3             2,045 ± 185             2,335 ± 208             0.15 ± 0.02            -0.37 ± 0.12
+E(4)        20/20                  91 ± 3             2,129 ± 250             2,692 ± 326             0.19 ± 0.02             0.23 ± 0.16
+P-SIPP+L    20/20                  78 ± 3             3,092 ± 335             3,917 ± 416             0.35 ± 0.01             0.88 ± 0.06
+PBS+L       20/20                  78 ± 3             3,370 ± 232             3,763 ± 252             0.40 ± 0.01             0.33 ± 0.12
+    D(inf) vs PBS+L  : tard_p95 -1,398 (20/20, p=1.9e-06);  tard_max -1,501 (20/20, p=1.9e-06);  gini_wait -0.25 (20/20, p=1.9e-06)
+    D(inf) vs B(inf) : tard_p95 -1,176 (20/20, p=1.9e-06);  tard_max -1,708 (20/20, p=1.9e-06);  gini_wait -0.20 (20/20, p=1.9e-06)
+      E(4) vs D(4)   : tard_p95 +84 (8/20, p=3.0e-01);  tard_max +357 (4/20, p=2.7e-03);  gini_wait +0.03 (3/20, p=7.2e-03)
+
+--- L2, heavy load
+method     solved           late jobs (%)        p95 lateness (s)        max lateness (s)        Gini of AGV wait     rho(priority, wait)
+A           20/20                  99 ± 0            13,822 ± 623            14,575 ± 712             0.37 ± 0.01             0.93 ± 0.03
+B(inf)      20/20                  98 ± 1             6,041 ± 331             6,623 ± 353             0.37 ± 0.01             0.98 ± 0.01
+D(inf)      20/20                  98 ± 1             4,337 ± 289             4,959 ± 286             0.14 ± 0.01             0.26 ± 0.12
+D(4)        20/20                  99 ± 1             5,965 ± 479             7,000 ± 702             0.16 ± 0.01             0.22 ± 0.10
+E(4)        20/20                  99 ± 1             4,936 ± 302             5,347 ± 302             0.29 ± 0.01             0.90 ± 0.02
+P-SIPP+L    20/20                  98 ± 1             6,039 ± 334             6,632 ± 345             0.37 ± 0.01             0.97 ± 0.01
+PBS+L       20/20                  98 ± 1             5,774 ± 268             6,480 ± 262             0.39 ± 0.01             0.79 ± 0.08
+    D(inf) vs PBS+L  : tard_p95 -1,437 (20/20, p=1.9e-06);  tard_max -1,521 (20/20, p=1.9e-06);  gini_wait -0.24 (20/20, p=1.9e-06)
+    D(inf) vs B(inf) : tard_p95 -1,705 (20/20, p=1.9e-06);  tard_max -1,664 (20/20, p=1.9e-06);  gini_wait -0.22 (20/20, p=1.9e-06)
+      E(4) vs D(4)   : tard_p95 -1,030 (19/20, p=9.5e-06);  tard_max -1,653 (20/20, p=1.9e-06);  gini_wait +0.13 (0/20, p=1.9e-06)
+
+--- L2, medium load
+method     solved           late jobs (%)        p95 lateness (s)        max lateness (s)        Gini of AGV wait     rho(priority, wait)
+A           20/20                  85 ± 1          16,442 ± 1,041            17,475 ± 882             0.45 ± 0.03             0.24 ± 0.15
+B(inf)      20/20                  81 ± 2             4,875 ± 408             6,084 ± 547             0.37 ± 0.02             0.81 ± 0.10
+D(inf)      20/20                  94 ± 1             2,942 ± 269             3,400 ± 265             0.17 ± 0.02            -0.52 ± 0.10
+D(4)        20/20                  94 ± 1             3,159 ± 365             3,629 ± 357             0.18 ± 0.02            -0.52 ± 0.11
+E(4)        20/20                  94 ± 1             3,232 ± 517             4,582 ± 698             0.17 ± 0.02             0.31 ± 0.18
+P-SIPP+L    20/20                  81 ± 2             4,903 ± 396             6,173 ± 468             0.38 ± 0.01             0.81 ± 0.10
+PBS+L       20/20                  79 ± 3             5,043 ± 308             5,759 ± 337             0.43 ± 0.02             0.32 ± 0.10
+    D(inf) vs PBS+L  : tard_p95 -2,101 (20/20, p=1.9e-06);  tard_max -2,359 (20/20, p=1.9e-06);  gini_wait -0.26 (20/20, p=1.9e-06)
+    D(inf) vs B(inf) : tard_p95 -1,933 (20/20, p=1.9e-06);  tard_max -2,684 (20/20, p=1.9e-06);  gini_wait -0.20 (20/20, p=1.9e-06)
+      E(4) vs D(4)   : tard_p95 +73 (9/20, p=7.8e-01);  tard_max +953 (3/20, p=1.0e-03);  gini_wait -0.00 (7/20, p=9.8e-01)
+
+--- L3, heavy load
+method     solved           late jobs (%)        p95 lateness (s)        max lateness (s)        Gini of AGV wait     rho(priority, wait)
+A           20/20                 100 ± 0          26,503 ± 1,459          27,862 ± 1,464             0.38 ± 0.01             0.89 ± 0.04
+B(inf)      20/20                  99 ± 0             9,806 ± 420            10,582 ± 469             0.36 ± 0.01             0.99 ± 0.00
+D(inf)      20/20                  99 ± 0             6,957 ± 335             8,054 ± 346             0.14 ± 0.01             0.39 ± 0.08
+D(4)        20/20                  99 ± 0            11,606 ± 828          13,709 ± 1,394             0.17 ± 0.01             0.28 ± 0.08
+E(4)        20/20                  99 ± 0             8,540 ± 528             9,308 ± 564             0.28 ± 0.01             0.90 ± 0.01
+P-SIPP+L    20/20                  99 ± 0             9,721 ± 453            10,589 ± 458             0.36 ± 0.01             0.99 ± 0.00
+PBS+L       14/20                  99 ± 0             9,364 ± 533            10,291 ± 639             0.37 ± 0.01             0.91 ± 0.04
+    D(inf) vs PBS+L  : tard_p95 -2,545 (14/14, p=1.2e-04);  tard_max -2,354 (14/14, p=1.2e-04);  gini_wait -0.23 (14/14, p=1.2e-04)
+    D(inf) vs B(inf) : tard_p95 -2,850 (20/20, p=1.9e-06);  tard_max -2,528 (20/20, p=1.9e-06);  gini_wait -0.22 (20/20, p=1.9e-06)
+      E(4) vs D(4)   : tard_p95 -3,066 (20/20, p=1.9e-06);  tard_max -4,402 (20/20, p=1.9e-06);  gini_wait +0.11 (0/20, p=1.9e-06)
+
+--- L3, medium load
+method     solved           late jobs (%)        p95 lateness (s)        max lateness (s)        Gini of AGV wait     rho(priority, wait)
+A           20/20                  91 ± 1          33,746 ± 2,126          36,311 ± 2,074             0.46 ± 0.02             0.21 ± 0.13
+B(inf)      20/20                  88 ± 1             8,263 ± 546            10,485 ± 541             0.37 ± 0.01             0.90 ± 0.05
+D(inf)      20/20                  96 ± 1             4,987 ± 317             5,811 ± 360             0.16 ± 0.02            -0.40 ± 0.13
+D(4)        20/20                  97 ± 1             6,180 ± 562             6,946 ± 568             0.16 ± 0.02            -0.41 ± 0.12
+E(4)        20/20                  97 ± 1             6,275 ± 589             7,041 ± 596             0.16 ± 0.02            -0.39 ± 0.12
+P-SIPP+L    20/20                  87 ± 1             8,337 ± 563            10,407 ± 515             0.37 ± 0.01             0.90 ± 0.06
+PBS+L       20/20                  86 ± 2             8,576 ± 446             9,775 ± 456             0.41 ± 0.02             0.60 ± 0.11
+    D(inf) vs PBS+L  : tard_p95 -3,589 (20/20, p=1.9e-06);  tard_max -3,964 (20/20, p=1.9e-06);  gini_wait -0.26 (20/20, p=1.9e-06)
+    D(inf) vs B(inf) : tard_p95 -3,276 (20/20, p=1.9e-06);  tard_max -4,674 (20/20, p=1.9e-06);  gini_wait -0.21 (20/20, p=1.9e-06)
+      E(4) vs D(4)   : tard_p95 +95 (0/20, p=1.8e-01);  tard_max +95 (0/20, p=1.8e-01);  gini_wait +0.00 (1/20, p=6.5e-01)
+
+--- L4, heavy load
+method     solved           late jobs (%)        p95 lateness (s)        max lateness (s)        Gini of AGV wait     rho(priority, wait)
+A           20/20                  99 ± 0            23,965 ± 904            25,559 ± 911             0.37 ± 0.01             0.88 ± 0.03
+B(inf)      20/20                  99 ± 0             7,117 ± 196             8,120 ± 232             0.36 ± 0.01             0.98 ± 0.01
+D(inf)      20/20                  99 ± 0             4,717 ± 184             5,620 ± 175             0.15 ± 0.01             0.48 ± 0.06
+D(4)        20/20                  99 ± 0             5,470 ± 331             6,745 ± 662             0.16 ± 0.01             0.44 ± 0.08
+E(4)        20/20                 100 ± 0             6,033 ± 134             6,561 ± 141             0.25 ± 0.01             0.81 ± 0.03
+P-SIPP+L    20/20                  99 ± 0             7,121 ± 214             8,057 ± 270             0.35 ± 0.01             0.98 ± 0.01
+PBS+L        7/20                  99 ± 1             6,712 ± 346             7,678 ± 470             0.36 ± 0.02             0.79 ± 0.08
+    D(inf) vs PBS+L  : tard_p95 -2,041 (7/7, p=1.6e-02);  tard_max -1,950 (7/7, p=1.6e-02);  gini_wait -0.21 (7/7, p=1.6e-02)
+    D(inf) vs B(inf) : tard_p95 -2,400 (20/20, p=1.9e-06);  tard_max -2,500 (20/20, p=1.9e-06);  gini_wait -0.21 (20/20, p=1.9e-06)
+      E(4) vs D(4)   : tard_p95 +563 (6/20, p=3.7e-03);  tard_max -183 (8/20, p=8.7e-01);  gini_wait +0.09 (0/20, p=1.9e-06)
+
+--- L4, medium load
+method     solved           late jobs (%)        p95 lateness (s)        max lateness (s)        Gini of AGV wait     rho(priority, wait)
+A           20/20                  90 ± 1          39,613 ± 1,809          43,098 ± 1,979             0.50 ± 0.03             0.07 ± 0.18
+B(inf)      20/20                  87 ± 1             4,921 ± 259             6,773 ± 412             0.36 ± 0.02             0.59 ± 0.11
+D(inf)      20/20                  95 ± 1             2,715 ± 117             3,303 ± 182             0.18 ± 0.02            -0.38 ± 0.14
+D(4)        20/20                  95 ± 1             2,688 ± 122             3,248 ± 166             0.18 ± 0.02            -0.40 ± 0.13
+E(4)        20/20                  95 ± 1             2,656 ± 138             3,226 ± 160             0.17 ± 0.02            -0.26 ± 0.13
+P-SIPP+L    20/20                  86 ± 1             4,995 ± 253             6,866 ± 420             0.36 ± 0.02             0.60 ± 0.11
+PBS+L       20/20                  86 ± 1             5,593 ± 331             6,776 ± 286             0.41 ± 0.01             0.17 ± 0.13
+    D(inf) vs PBS+L  : tard_p95 -2,879 (20/20, p=1.9e-06);  tard_max -3,472 (20/20, p=1.9e-06);  gini_wait -0.23 (20/20, p=1.9e-06)
+    D(inf) vs B(inf) : tard_p95 -2,206 (20/20, p=1.9e-06);  tard_max -3,470 (20/20, p=1.9e-06);  gini_wait -0.18 (20/20, p=1.9e-06)
+      E(4) vs D(4)   : tard_p95 -32 (7/20, p=1.4e-01);  tard_max -22 (4/20, p=5.8e-01);  gini_wait -0.01 (10/20, p=5.1e-03)
+
+=== PART 2: priority order - mean ratio to the index order, pooled over layouts, loads and job sets
+    (wins = cases where the rule is better than index; Wilcoxon on the paired differences)
+--- A
+   makespan    random: x1.025 (61/160, p=5e-03)  most-work: x0.988 (86/160, p=4e-02)  least-work: x1.052 (55/160, p=8e-09)  EDD: x1.006 (84/160, p=8e-01)  slack: x1.001 (87/160, p=5e-01)
+   tardiness   random: x1.085 (42/160, p=2e-10)  most-work: x1.035 (62/160, p=3e-03)  least-work: x1.133 (57/160, p=1e-08)  EDD: x0.993 (92/160, p=7e-02)  slack: x1.025 (67/160, p=4e-02)
+   tard_p95    random: x1.041 (63/160, p=6e-04)  most-work: x0.996 (87/160, p=2e-01)  least-work: x1.067 (53/160, p=2e-08)  EDD: x1.002 (81/160, p=8e-01)  slack: x1.003 (85/160, p=4e-01)
+   gini_wait   random: +0.01 (72/160, p=4e-02)  most-work: -0.01 (103/160, p=3e-04)  least-work: +0.04 (23/160, p=2e-21)  EDD: +0.00 (76/160, p=2e-01)  slack: -0.00 (84/160, p=2e-01)
+   best rule for makespan per cell: L1/h: most-work, L1/m: slack, L2/h: most-work, L2/m: EDD, L3/h: index, L3/m: most-work, L4/h: most-work, L4/m: slack
+--- B(inf)
+   makespan    random: x1.057 (51/160, p=2e-09)  most-work: x0.992 (87/160, p=7e-02)  least-work: x1.074 (43/160, p=2e-12)  EDD: x1.028 (62/160, p=3e-04)  slack: x1.015 (69/160, p=3e-02)
+   tardiness   random: x1.173 (44/160, p=3e-12)  most-work: x1.056 (49/160, p=4e-08)  least-work: x1.241 (46/160, p=2e-10)  EDD: x1.043 (67/160, p=1e-02)  slack: x1.043 (52/160, p=1e-04)
+   tard_p95    random: x1.087 (53/160, p=3e-09)  most-work: x1.022 (72/160, p=5e-02)  least-work: x1.083 (58/160, p=6e-06)  EDD: x1.047 (63/160, p=7e-04)  slack: x1.022 (77/160, p=3e-01)
+   gini_wait   random: +0.03 (54/160, p=1e-09)  most-work: -0.02 (111/160, p=8e-12)  least-work: +0.06 (31/160, p=5e-21)  EDD: +0.00 (69/160, p=2e-01)  slack: -0.00 (87/160, p=2e-01)
+   best rule for makespan per cell: L1/h: most-work, L1/m: most-work, L2/h: slack, L2/m: most-work, L3/h: most-work, L3/m: most-work, L4/h: slack, L4/m: most-work
+--- D(inf)
+   makespan    random: x1.009 (66/160, p=2e-02)  most-work: x1.002 (79/160, p=8e-01)  least-work: x1.009 (66/160, p=6e-02)  EDD: x1.004 (74/160, p=4e-01)  slack: x0.996 (91/160, p=2e-01)
+   tardiness   random: x1.028 (56/160, p=5e-06)  most-work: x1.011 (75/160, p=2e-01)  least-work: x1.042 (58/160, p=2e-05)  EDD: x1.003 (76/160, p=8e-01)  slack: x0.995 (86/160, p=1e-01)
+   tard_p95    random: x1.020 (66/160, p=3e-03)  most-work: x1.015 (71/160, p=4e-02)  least-work: x1.008 (67/160, p=3e-01)  EDD: x1.012 (67/160, p=4e-02)  slack: x0.993 (86/160, p=2e-01)
+   gini_wait   random: +0.02 (50/160, p=2e-09)  most-work: -0.01 (102/160, p=2e-05)  least-work: +0.04 (24/160, p=9e-21)  EDD: +0.01 (62/160, p=1e-03)  slack: +0.00 (69/160, p=6e-02)
+   best rule for makespan per cell: L1/h: slack, L1/m: slack, L2/h: slack, L2/m: index, L3/h: index, L3/m: slack, L4/h: slack, L4/m: EDD
+--- E(4)
+   makespan    random: x1.026 (62/160, p=2e-04)  most-work: x1.011 (74/160, p=1e-01)  least-work: x1.019 (70/160, p=4e-02)  EDD: x1.015 (73/160, p=4e-02)  slack: x0.994 (86/160, p=1e-01)
+   tardiness   random: x1.053 (61/160, p=1e-03)  most-work: x1.035 (68/160, p=2e-02)  least-work: x1.076 (66/160, p=3e-02)  EDD: x0.996 (82/160, p=6e-01)  slack: x0.995 (82/160, p=9e-02)
+   tard_p95    random: x1.044 (63/160, p=4e-03)  most-work: x1.038 (57/160, p=1e-04)  least-work: x1.014 (79/160, p=3e-01)  EDD: x1.018 (70/160, p=2e-01)  slack: x0.983 (92/160, p=2e-02)
+   gini_wait   random: +0.02 (46/160, p=3e-11)  most-work: -0.01 (94/160, p=4e-04)  least-work: +0.05 (33/160, p=2e-18)  EDD: +0.01 (69/160, p=2e-03)  slack: +0.00 (72/160, p=4e-02)
+   best rule for makespan per cell: L1/h: slack, L1/m: most-work, L2/h: slack, L2/m: index, L3/h: slack, L3/m: least-work, L4/h: index, L4/m: slack
+--- P-SIPP+L
+   makespan    random: x1.056 (49/160, p=6e-10)  most-work: x0.993 (90/160, p=3e-02)  least-work: x1.075 (43/160, p=1e-12)  EDD: x1.030 (63/160, p=7e-05)  slack: x1.016 (65/160, p=2e-02)
+   tardiness   random: x1.174 (40/160, p=8e-13)  most-work: x1.056 (49/160, p=1e-07)  least-work: x1.242 (48/160, p=1e-10)  EDD: x1.046 (66/160, p=1e-02)  slack: x1.043 (50/160, p=1e-04)
+   tard_p95    random: x1.090 (52/160, p=9e-10)  most-work: x1.024 (74/160, p=1e-01)  least-work: x1.080 (61/160, p=2e-05)  EDD: x1.046 (63/160, p=8e-04)  slack: x1.024 (77/160, p=4e-01)
+   gini_wait   random: +0.03 (52/160, p=3e-09)  most-work: -0.02 (116/160, p=7e-13)  least-work: +0.06 (30/160, p=2e-20)  EDD: +0.00 (71/160, p=4e-01)  slack: -0.00 (88/160, p=2e-01)
+   best rule for makespan per cell: L1/h: least-work, L1/m: most-work, L2/h: most-work, L2/m: most-work, L3/h: most-work, L3/m: most-work, L4/h: slack, L4/m: most-work
+
+
+files written to C:\Users\3kp05\Desktop\20 credit\agv_code\agv_code\results_fairness
